@@ -59,13 +59,6 @@ function repeatPath({shape,y}:typeof banks[number]){
 <div class="sky" aria-hidden="true">
   <div class="moon"></div>
   <div class="sea">
-    <svg class="drift wisps" viewBox="0 0 3200 420" preserveAspectRatio="none">
-     {[0,1600].map(x=><g transform={`translate(${x} 0)`} fill="#3057ba">
-       <path d="M905 122Q921 108 944 111Q974 68 1026 99Q1060 94 1072 113Q1113 110 1130 122Z"/>
-       <path d="M1290 65q18-15 34-11q28-34 63-3q24-4 39 14Z"/>
-       <path d="M625 201q28-9 52-7q22-29 63-10q31-2 56 17Z"/>
-     </g>)}
-    </svg>
     {banks.map(bank=>
       <svg class="drift bank" style={`animation-duration:${bank.seconds}s`} viewBox="0 0 3200 420" preserveAspectRatio="none">
         <path fill={bank.color} d={repeatPath(bank)}/>
@@ -81,17 +74,15 @@ function repeatPath({shape,y}:typeof banks[number]){
 .moon:after{content:"";position:absolute;inset:-1%;background:var(--night);border-radius:50%;
   transform:translate(29%,-28%) scale(0);transition:transform .85s cubic-bezier(.22,1,.36,1)}
 :global(.complete) .moon:after{transform:translate(29%,-28%)}
-.drift{position:absolute;bottom:0;left:0;width:max(200%,2240px);height:55%;animation:drift 235s linear infinite;will-change:transform}
-.wisps{bottom:3%}
-.bank:nth-of-type(3){animation-delay:-9s}
-.bank:nth-of-type(4){animation-delay:-33s}
-.bank:nth-of-type(5){animation-delay:-3s}
+.drift{position:absolute;bottom:0;left:0;width:max(200%,2240px);height:55%;animation:drift linear infinite;will-change:transform}
+.bank:nth-of-type(2){animation-delay:-9s}
+.bank:nth-of-type(3){animation-delay:-33s}
+.bank:nth-of-type(4){animation-delay:-3s}
 @keyframes drift{to{transform:translate3d(-50%,0,0)}}
 @media(max-width:1120px){.sea{left:min(0px,76% - 851.2px)}}
 @media(max-width:680px){
  .moon{top:51%;left:64%;width:clamp(90px,24vw,116px)}
  .sea{left:calc(64% - 545px)}
  .drift{width:max(1440px,200%);height:46%}
- .wisps{bottom:5%}
 }
 </style>
