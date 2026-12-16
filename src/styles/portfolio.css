@@ -24,8 +24,8 @@
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 .favorite .label small{background:var(--accent);border-color:var(--accent)}
-details summary svg:last-child{transition:transform .3s var(--spring);flex-shrink:0}
-details[open] summary svg:last-child{transform:rotate(180deg)}
+details summary .label>svg:last-child,.ratings summary>svg:last-child{transition:transform .3s var(--spring);flex-shrink:0}
+details[open] summary .label>svg:last-child,.ratings details[open] summary>svg:last-child{transform:rotate(180deg)}
 details summary:hover{color:#3057ba}
 details[open] p{animation:pop .35s var(--spring)}
 .still details[open] p{animation:none}
@@ -36,6 +36,43 @@ details[open] p{animation:pop .35s var(--spring)}
 .ratings strong{flex:1;overflow-wrap:anywhere}
 .ratings details{border-bottom:2px solid var(--night)}
 .ratings p{padding:0 0 24px;white-space:pre-line}
+.gameTabs,.gameTabs button,.gameTools,.statusFilters,.statusFilters button,.gameSearch,.gamePages,.ratings strong{display:flex;align-items:center}
+.gameTabs{justify-content:center;gap:6px;margin:-12px auto 34px}
+.gameTabs button{border-radius:32px;padding:11px 22px;gap:10px;font-weight:780;letter-spacing:-.025em}
+.gameTabs button:hover,.gamePages button:enabled:hover{background:var(--ice)}
+.gameTabs button[aria-selected=true]{background:var(--night);color:var(--cream)}
+.gameTabs button:focus-visible{outline-color:var(--corn)}
+.gameTabs span{font-size:15px;color:#3057ba}
+.gameTabs [aria-selected=true] span{color:var(--ice)}
+.gameTools{justify-content:space-between;gap:16px;margin-bottom:24px}
+.statusFilters{gap:24px}
+.statusFilters button{gap:6px;font-weight:720;min-height:44px;position:relative}
+.statusFilters button:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:currentColor;transform:scaleX(0);transition:transform .24s var(--spring)}
+.statusFilters button[aria-pressed=true]:after{transform:scaleX(1)}
+.statusFilters button:hover,.statusFilters span{color:#3057ba}
+.statusFilters span{font-size:15px}
+.playStar{flex-shrink:0}
+.gameSearch{gap:10px;border:2px solid var(--night);border-radius:24px;height:44px;width:240px;margin-left:auto;padding:0 16px}
+.gameSearch input{background:none;color:inherit;border:0;font:inherit;outline:none;flex:1;min-width:0;padding:0}
+.gameSearch input::placeholder{color:#405381}
+.gameSearch:focus-within{outline:3px solid var(--corn);outline-offset:3px}
+.gamePanel .duo:not(:has(.favorite:not([hidden]))),.ratings:not(:has(details:not([hidden]))){display:none}
+.gameInfo{display:block;font-size:15px;font-weight:580;color:#405381}
+.favorite .gameInfo{margin:6px 0 0 36px}
+.ratings strong{gap:6px}
+.gameList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0;padding:0;text-align:left;list-style:none;scroll-margin-top:24px}
+.gamePanel:has(details:not([hidden])) .gameList{margin-top:38px}
+.gameList li{display:grid;grid-template-columns:22px 1fr;gap:2px 12px;align-content:center;align-items:center;min-height:76px;padding:12px 0;border-top:2px solid var(--night);overflow-wrap:anywhere}
+.gameList strong,.gameList .gameInfo{grid-column:2}
+.gameList:not(:has(.playStar)) :is(strong,.gameInfo){grid-column:1/-1}
+.gameList strong{font-size:19px;line-height:1.3;letter-spacing:-.025em;font-weight:740}
+.gamePages{justify-content:center;gap:10px;margin-top:26px;font-variant-numeric:tabular-nums;font-weight:750}
+.gamePages button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.gamePages button:first-child{transform:rotate(180deg)}
+.gamePages button:disabled{color:#8995ad;cursor:default}
+.gamePages span{min-width:68px}
+.gameCount{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.noGames{padding:60px 0}
 .galleryNav{display:flex;justify-content:center;gap:5px;margin:-14px 0 32px}
 .galleryNav button{border-radius:24px;padding:9px 20px;font-weight:700}
 .galleryNav button[aria-pressed=true]{background:var(--night);color:var(--cream)}
@@ -64,6 +101,10 @@ footer{position:relative}
 }
 @media(max-width:950px){
  .duo{gap:22px}
+ .gameList{column-gap:22px}
+ .statusFilters{gap:16px}
+ .gameSearch{width:195px}
+ .favorite .gameInfo{margin-left:30px}
  .profiles{font-size:15px;gap:0 15px}
  .project p,.favorite p{font-size:16px}
  .label{gap:8px}.label small{padding:2px 9px}
@@ -79,6 +120,19 @@ footer{position:relative}
  .duo{grid-template-columns:1fr;gap:32px}
  .label{font-size:23px;margin-top:12px}
  .ratings summary{gap:8px;font-size:16px}
+ .gameTabs{gap:2px;margin:-4px auto 22px}
+ .gameTabs button{padding:10px clamp(8px,3.5vw,18px);gap:6px;font-size:15px;min-height:44px}
+ .gameTabs span,.statusFilters span{font-size:13px}
+ .gameTools{flex-direction:column-reverse;gap:6px;margin-bottom:18px}
+ .gameSearch{width:100%;font-size:16px}
+ .statusFilters{gap:clamp(12px,5vw,30px)}
+ .statusFilters button{gap:4px;font-size:15px}
+ .gameList{grid-template-columns:1fr}
+ .gameList li{min-height:58px;column-gap:8px}
+ .gameList strong{font-size:17px}
+ .gameInfo{font-size:14px}
+ .gamePanel .duo{gap:24px}
+ .gamePanel:has(details:not([hidden])) .gameList{margin-top:28px}
  .ratings b{min-width:2.2em}
  .tmi p{font-size:15px}
 }

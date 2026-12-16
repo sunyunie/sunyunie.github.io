@@ -17,18 +17,37 @@ const project = z.object({
 export const projects = project.array().parse(work);
 export const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 
-const favorite=z.object({
-  title:z.string().min(1),favorite:z.literal(true),
-  review:z.string().optional(),art:z.enum(['cave','ribbon','game']).default('game')
+const record = z.object({
+  title:z.string().trim().min(1),
+  online:z.boolean().default(false),
+  ending:z.string().trim().min(1).optional(),
+  progress:z.number().min(0).max(100).optional(),
+  note:z.string().trim().min(1).optional()
 }).strict();
-const rating=z.object({
-  title:z.string().min(1), score:z.number().min(0).max(10), review:z.string().trim().min(1)
-}).strict();
-const list=z.union([favorite,rating]).array().parse(games);
-export const favorites=list.filter(row=>'favorite' in row);
-const scored=list.filter(row=>'score' in row).sort((a,b)=>b.score-a.score);
-let rank=0;
-export const rankings=scored.map((row,i)=>{
-  if(row.score!==scored[i-1]?.score)rank=i+1;
-  return {...row,rank};
+const review = z.string().trim().min(1);
+const favorite = record.extend({
+  favorite:z.literal(true), art:z.enum(['cave','ribbon','game']).default('game'),
+  review:review.optional()
 });
+const rating = record.extend({score:z.number().min(0).max(10), review});
+const list = z.union([favorite,rating,record]).array().parse(games).map(game=>({
+  ...game,
+  status:game.ending ? 'ending' : (game.progress ?? 0) >= 70 ? 'near' : 'other',
+  info:[game.progress == null ? null : game.progress+'% 이상',game.ending,game.note].filter(Boolean).join(' · ')
+}));
+
+function category(online:boolean, id:string, label:string) {
+  const entries = list.filter(game=>game.online===online);
+  const favorites = entries.filter(game=>'favorite' in game);
+  const played = entries.filter(game=>!('favorite' in game || 'score' in game));
+  const scored = entries.filter(game=>'score' in game).sort((a,b)=>b.score-a.score);
+  let rank=0;
+  const rankings=scored.map((game,i)=>{
+    if(game.score!==scored[i-1]?.score)rank=i+1;
+    return {...game,rank};
+  });
+  const count = (status:string)=>entries.filter(game=>game.status===status).length;
+  return {id,label,favorites,rankings,played,total:entries.length,ending:count('ending'),near:count('near')};
+}
+
+export const categories = [category(false,'package','패키지 게임'),category(true,'online','온라인 서비스')];
