@@ -1,5 +1,5 @@
 ---
-import {categories} from '../data/portfolio';
+import {categories,playlog} from '../data/portfolio';
 import Cover from './Cover.astro';
 import Icon from './Icon.astro';
 import PlayStar from './PlayStar.astro';
@@ -9,60 +9,62 @@ import PlayStar from './PlayStar.astro';
   <h2>Play Log</h2>
   <div class="gameTabs" role="tablist" aria-label="게임 종류" hidden>
    {categories.map(({id,label,total},i)=>
-    <button role="tab" id={'tab-'+id} aria-controls={'games-'+id} aria-selected={i===0} tabindex={i===0?0:-1}>
+    <button role="tab" id={'tab-'+id} data-category={id} data-label={label} aria-controls="gamePanel" aria-selected={i===0} tabindex={i===0?0:-1}>
       {label} <span>{total}</span>
     </button>)}
   </div>
-  {categories.map(({id,label,ending,near,favorites,rankings,played})=>
-   <div id={'games-'+id} class="gamePanel" role="tabpanel" aria-labelledby={'tab-'+id}>
-    <noscript><h3>{label}</h3></noscript>
-    <div class="gameTools" hidden>
-     {(ending>0 || near>0) && <div class="statusFilters" role="group" aria-label="진행 상태">
-      <button data-filter="all" aria-pressed="true">전체</button>
-      {ending>0 && <button data-filter="ending" aria-pressed="false"><PlayStar status="ending"/>엔딩 <span>{ending}</span></button>}
-      {near>0 && <button data-filter="near" aria-pressed="false"><PlayStar status="near"/>거의 완료 <span>{near}</span></button>}
-     </div>}
-     <label class="gameSearch">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-       <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-      </svg>
-      <input type="search" placeholder="게임 검색" aria-label={label+' 제목 검색'} />
-     </label>
+  <div id="gamePanel" role="tabpanel" aria-labelledby="tab-package">
+   <div class="gameTools" hidden>
+    <div class="statusFilters" role="group" aria-label="진행 상태">
+     <button data-filter="all" aria-pressed="true">전체</button>
+     <button data-filter="ending" aria-pressed="false"><PlayStar status="ending"/>엔딩 <span></span></button>
+     <button data-filter="near" aria-pressed="false"><PlayStar status="near"/>거의 완료 <span></span></button>
     </div>
-    {favorites.length>0 && <div class="duo">
-     {favorites.map(fav=>
-      <details class="favorite" data-game={fav.title} data-status={fav.status}>
-       <summary>
-        <Cover art={fav.art}/>
-        <span class="label"><PlayStar status={fav.status}/><span>{fav.title}</span><small>최애</small><Icon name="down" size={19}/></span>
-        {fav.info && <small class="gameInfo">{fav.info}</small>}
-       </summary>
-       <p>{fav.review||'점수로 매길 수 없는 제 인생 게임이에요.'}</p>
-      </details>)}
-    </div>}
-    {rankings.length>0 && <div class="ratings">
-     <h3>게임 순위</h3>
-     {rankings.map(game=><details data-game={game.title} data-status={game.status}>
-       <summary><b>{game.rank}위</b><strong><PlayStar status={game.status}/>{game.title}</strong><span>{game.score} / 10</span><Icon name="down" size={19}/></summary>
-       <p>{game.info && <small class="gameInfo">{game.info}</small>}{game.review}</p>
-     </details>)}
-    </div>}
-    <ul class="gameList" tabindex="-1" aria-label={label+' 플레이 기록'}>
-     {played.map(game=>
-      <li data-game={game.title} data-status={game.status}>
-       <PlayStar status={game.status}/>
-       <strong>{game.title}</strong>
-       {game.info && <small class="gameInfo">{game.info}</small>}
-      </li>)}
-    </ul>
-    <p class="noGames" hidden>검색 결과가 없어요.</p>
-    <div class="gamePages" hidden>
-     <button aria-label="이전 페이지"><Icon name="arrow"/></button>
-     <span></span>
-     <button aria-label="다음 페이지"><Icon name="arrow"/></button>
-    </div>
-    <span class="gameCount" role="status"></span>
-   </div>)}
+    <label class="gameSearch">
+     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+     </svg>
+     <input type="search" placeholder="게임 검색" aria-label="선택한 탭에서 제목 검색"/>
+    </label>
+   </div>
+   <div class="gameList">
+    {playlog.map(game=>
+     <button class={game.kind==='favorite'?'favorite':'gameBlock'} aria-haspopup="dialog" data-game={game.title}
+       data-category={game.category} data-status={game.status} data-info={game.info || undefined}
+       data-review={game.review}
+       data-rating={game.kind==='rated' ? game.rank+'위 · '+game.score+' / 10' : undefined}>
+       {game.kind==='favorite' ? <>
+         <Cover art={game.art}/>
+         <span class="label"><PlayStar status={game.status}/><span>{game.title}</span><small>최애</small><Icon name="open" size={19}/></span>
+       </> : <>
+         {game.kind==='rated' && <b>{game.rank}위</b>}
+         <PlayStar status={game.status}/>
+         <span>{game.title}</span>
+       </>}
+     </button>)}
+   </div>
+   <p class="noGames" hidden>검색 결과가 없어요.</p>
+   <span class="gameCount" role="status"></span>
+   <a href="#games" class="gameTop">목록 처음으로 <Icon name="up" size={18}/></a>
+  </div>
  </div>
+ <dialog id="gameDetail" aria-labelledby="gameTitle">
+  <div>
+   <div class="bar">
+    <strong id="gameKind"></strong>
+    <button aria-label="닫기" autofocus><Icon name="close"/></button>
+   </div>
+   <div class="gameBody" aria-live="polite">
+    <h2 id="gameTitle"></h2>
+    <div class="gameInfo"><PlayStar status="ending"/><PlayStar status="near"/><span></span></div>
+    <p id="gameReview"></p>
+   </div>
+   <div class="bar bottom">
+    <button aria-label="이전 게임"><Icon name="arrow"/></button>
+    <span></span>
+    <button aria-label="다음 게임"><Icon name="arrow"/></button>
+   </div>
+  </div>
+ </dialog>
 </section>
 <script src="../scripts/playlog.ts"></script>

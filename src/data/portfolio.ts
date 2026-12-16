@@ -17,17 +17,20 @@ const project = z.object({
 export const projects = project.array().parse(work);
 export const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 
+const gameCategory = z.enum(['package','online','web']);
+const labels = {package:'패키지 게임',online:'온라인 서비스',web:'웹 · 플래시'};
+
+const review = z.string().trim().min(1);
 const record = z.object({
+  review:review.optional(),
   title:z.string().trim().min(1),
-  online:z.boolean().default(false),
+  category:gameCategory.default('package'),
   ending:z.string().trim().min(1).optional(),
   progress:z.number().min(0).max(100).optional(),
   note:z.string().trim().min(1).optional()
 }).strict();
-const review = z.string().trim().min(1);
 const favorite = record.extend({
-  favorite:z.literal(true), art:z.enum(['cave','ribbon','game']).default('game'),
-  review:review.optional()
+  favorite:z.literal(true), art:z.enum(['cave','ribbon','game']).default('game')
 });
 const rating = record.extend({score:z.number().min(0).max(10), review});
 const list = z.union([favorite,rating,record]).array().parse(games).map(game=>({
@@ -36,18 +39,23 @@ const list = z.union([favorite,rating,record]).array().parse(games).map(game=>({
   info:[game.progress == null ? null : game.progress+'% 이상',game.ending,game.note].filter(Boolean).join(' · ')
 }));
 
-function category(online:boolean, id:string, label:string) {
-  const entries = list.filter(game=>game.online===online);
-  const favorites = entries.filter(game=>'favorite' in game);
-  const played = entries.filter(game=>!('favorite' in game || 'score' in game));
-  const scored = entries.filter(game=>'score' in game).sort((a,b)=>b.score-a.score);
+export const categories = [
+  ...gameCategory.options.map(id=>({id,label:labels[id],total:list.filter(game=>game.category===id).length})),
+  {id:'all',label:'전체',total:list.length}
+];
+
+// 전체 탭에서도 각 게임의 순위는 소속 탭 기준으로 유지한다.
+const scored = list.filter(game=>'score' in game).sort((a,b)=>b.score-a.score);
+const rankings = gameCategory.options.flatMap(category=>{
+  const entries = scored.filter(game=>game.category===category);
   let rank=0;
-  const rankings=scored.map((game,i)=>{
-    if(game.score!==scored[i-1]?.score)rank=i+1;
+  return entries.map((game,i)=>{
+    if(game.score!==entries[i-1]?.score) rank=i+1;
     return {...game,rank};
   });
-  const count = (status:string)=>entries.filter(game=>game.status===status).length;
-  return {id,label,favorites,rankings,played,total:entries.length,ending:count('ending'),near:count('near')};
-}
-
-export const categories = [category(false,'package','패키지 게임'),category(true,'online','온라인 서비스')];
+});
+export const playlog = [
+  ...list.filter(game=>'favorite' in game).map(game=>({...game,kind:'favorite' as const})),
+  ...rankings.map(game=>({...game,kind:'rated' as const})),
+  ...list.filter(game=>!('favorite' in game || 'score' in game)).map(game=>({...game,kind:'played' as const}))
+];

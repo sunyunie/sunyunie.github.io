@@ -1,15 +1,56 @@
+export {};
+
 const tabs = document.querySelector<HTMLElement>('.gameTabs')!;
 const buttons = [...tabs.querySelectorAll('button')];
-const panels = [...document.querySelectorAll<HTMLElement>('.gamePanel')];
-const pageSize = 12;
+const panel = document.querySelector<HTMLElement>('#gamePanel')!;
+const tools = panel.querySelector<HTMLElement>('.gameTools')!;
+const filters = tools.querySelector<HTMLElement>('.statusFilters')!;
+const search = tools.querySelector('input')!;
+const games = [...panel.querySelectorAll<HTMLButtonElement>('[data-game]')];
+const empty = panel.querySelector<HTMLElement>('.noGames')!;
+const count = panel.querySelector<HTMLElement>('.gameCount')!;
+const topLink = panel.querySelector<HTMLElement>('.gameTop')!;
 const normalize = (value:string)=>value.toLowerCase().replace(/[\s\p{P}]/gu,'');
+let categoryGames = games;
+let visible = games;
+let status = 'all';
+
+function update() {
+  const query=normalize(search.value);
+  visible=categoryGames.filter(game=>
+    (status==='all'||game.dataset.status===status) && normalize(game.dataset.game!).includes(query)
+  );
+  const matches=new Set(visible);
+  for(const game of games) game.hidden=!matches.has(game);
+  empty.hidden=visible.length>0;
+  count.textContent=visible.length+'개 게임';
+  topLink.hidden=visible.length<20;
+  filters.querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.filter===status));
+  });
+}
 
 function selectTab(index:number) {
+  const selected=buttons[index];
   buttons.forEach((button,i)=>{
     button.setAttribute('aria-selected',String(i===index));
     button.tabIndex = i===index ? 0 : -1;
-    panels[i].hidden = i!==index;
   });
+  panel.setAttribute('aria-labelledby',selected.id);
+  const category=selected.dataset.category;
+  categoryGames=games.filter(game=>category==='all'||game.dataset.category===category);
+  filters.hidden=true;
+  for(const button of filters.querySelectorAll('button')) {
+    const badge=button.querySelector('span');
+    if(!badge) continue;
+    const n=categoryGames.filter(game=>game.dataset.status===button.dataset.filter).length;
+    badge.textContent=String(n);
+    button.hidden=n===0;
+    if(n) filters.hidden=false;
+  }
+  status='all';
+  search.value='';
+  update();
 }
 buttons.forEach((button,i)=>{
   button.addEventListener('click',()=>selectTab(i));
@@ -25,61 +66,48 @@ buttons.forEach((button,i)=>{
     buttons[index].focus();
   });
 });
-selectTab(0);
-tabs.hidden=false;
-
-for(const panel of panels) {
-  const tools = panel.querySelector<HTMLElement>('.gameTools')!;
-  const filters = tools.querySelectorAll('button');
-  const search = tools.querySelector('input')!;
-  const games = [...panel.querySelectorAll<HTMLElement>('[data-game]')];
-  const list = panel.querySelector('ul')!;
-  const empty = panel.querySelector<HTMLElement>('.noGames')!;
-  const pages = panel.querySelector<HTMLElement>('.gamePages')!;
-  const [prev,next] = pages.querySelectorAll('button');
-  const count = panel.querySelector<HTMLElement>('.gameCount')!;
-  let status='all';
-  let page=1;
-
-  function update() {
-    const query=normalize(search.value);
-    let total=0;
-    let rows=0;
-    for (const game of games) {
-      const match=(status==='all'||game.dataset.status===status) && normalize(game.dataset.game!).includes(query);
-      game.hidden=!match;
-      if(!match) continue;
-      total++;
-      // 최애와 순위는 목록의 페이지를 넘겨도 상단에 유지한다.
-      if(game.parentElement===list) {
-        rows++;
-        game.hidden=Math.ceil(rows/pageSize)!==page;
-      }
-    }
-    const last=Math.ceil(rows/pageSize);
-    list.hidden=rows===0;
-    empty.hidden=total>0;
-    pages.hidden=last<=1;
-    prev.disabled=page===1;
-    next.disabled=page>=last;
-    pages.querySelector('span')!.textContent=page+' / '+last;
-    count.textContent=total+'개 게임'+(last>1?', '+last+'페이지 중 '+page+'페이지':'');
-  }
-  function turn(delta:number) {
-    page+=delta;
-    update();
-    list.focus({preventScroll:true});
-    list.scrollIntoView({block:'start',behavior:'instant'});
-  }
-  prev.addEventListener('click',()=>turn(-1));
-  next.addEventListener('click',()=>turn(1));
-  filters.forEach(filter=>filter.addEventListener('click',()=>{
-    status=filter.dataset.filter!;
-    filters.forEach(button=>button.setAttribute('aria-pressed',String(button===filter)));
-    page=1;
-    update();
-  }));
-  search.addEventListener('input',()=>{page=1; update()});
-  tools.hidden=false;
+filters.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+  status=button.dataset.filter!;
   update();
+}));
+search.addEventListener('input',update);
+selectTab(0);
+tabs.hidden=tools.hidden=false;
+
+const dialog=document.querySelector<HTMLDialogElement>('#gameDetail')!;
+const kind=dialog.querySelector<HTMLElement>('#gameKind')!;
+const title=dialog.querySelector<HTMLElement>('#gameTitle')!;
+const info=dialog.querySelector<HTMLElement>('.gameInfo')!;
+const review=dialog.querySelector<HTMLElement>('#gameReview')!;
+const bottom=dialog.querySelector<HTMLElement>('.bottom')!;
+const [close,prev,next]=dialog.querySelectorAll('button');
+let current=0;
+
+function show(index:number) {
+  current=(index+visible.length)%visible.length;
+  const game=visible[current];
+  const data=game.dataset;
+  const label=buttons.find(button=>button.dataset.category===data.category)!.dataset.label;
+  kind.textContent=[label,game.classList.contains('favorite')?'최애':data.rating].filter(Boolean).join(' · ');
+  title.textContent=data.game!;
+  info.hidden=!data.info;
+  const [gold,silver]=info.querySelectorAll('svg');
+  gold.style.display=data.status==='ending'?'':'none';
+  silver.style.display=data.status==='near'?'':'none';
+  info.querySelector('span')!.textContent=data.info??'';
+  review.textContent=data.review||'아직 작성한 후기가 없어요.';
+  review.classList.toggle('unwritten',!data.review);
+  bottom.hidden=visible.length===1;
+  bottom.querySelector('span')!.textContent=(current+1)+' / '+visible.length;
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
 }
+games.forEach(game=>game.addEventListener('click',()=>show(visible.indexOf(game))));
+prev.onclick=()=>show(current-1);
+next.onclick=()=>show(current+1);
+close.onclick=()=>dialog.close();
+dialog.onclick=event=>{if(event.target===dialog) dialog.close()};
+dialog.addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft') show(current-1);
+  if(event.key==='ArrowRight') show(current+1);
+});

@@ -65,6 +65,6 @@ const {art}=Astro.props;
 .unit{transition-delay:calc(var(--n) * .03s)}
 :global(.project:is(:hover,:focus-within)) .roll{transform:translateX(30px)}
 :global(.project:is(:hover,:focus-within)) .unit{transform:translateY(calc(-4px * var(--n)))}
-:global(details:is(:hover,[open])) .orbit{transform:rotate(45deg)}
+:global(.favorite:is(:hover,:focus-visible)) .orbit{transform:rotate(45deg)}
 :global(.still) .cover *{transition:none}
 </style>
