@@ -11,7 +11,8 @@ const {title,description,date,tag}=entry.data;
 <Layout title={title+' · Sunyunie'} description={description}>
  <article class="wrap">
    <a href="/#notes">← 기록 목록</a>
-   <h1>{title}</h1><small>{date.toISOString().slice(0,10)}　·　{tag}</small>
+   <h1>{title}</h1>
+   <small><time datetime={date.toISOString().slice(0,10)}>{date.toISOString().slice(0,10).replaceAll('-','.')}</time>　·　{tag}</small>
    <Content/>
  </article>
 </Layout>

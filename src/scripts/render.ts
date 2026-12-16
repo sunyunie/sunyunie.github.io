@@ -8,9 +8,9 @@ void main(){
 export function renderer(canvas:HTMLCanvasElement,effect:string){
  const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false});
  if(!gl) return;
- canvas.addEventListener('webglcontextlost',()=>{canvas.style.opacity='0'});
+ canvas.addEventListener('webglcontextlost',()=>{canvas.style.visibility='hidden'});
  const program=gl.createProgram()!;
- const source=shader.replace('EFFECT(p)',effect==='sky'?'sky(p,uv)':effect+'(p)');
+ const source=shader.replace('EFFECT(p)',effect+'(p)');
  for(const [type,code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,source]] as const){
    const s=gl.createShader(type)!;
    gl.shaderSource(s,code); gl.compileShader(s);
@@ -26,7 +26,6 @@ export function renderer(canvas:HTMLCanvasElement,effect:string){
  const move=(e:PointerEvent)=>{
    const b=canvas.getBoundingClientRect();
    tx=(e.clientX-b.left)/b.width*2-1;ty=1-(e.clientY-b.top)/b.height*2;
-   if(effect==='sky'&&paused)return;
    if(paused){x=tx;y=ty;paint()}
  };
  function paint(){
@@ -38,7 +37,7 @@ export function renderer(canvas:HTMLCanvasElement,effect:string){
  function loop(now:number){
    if(!visible||paused) return;
    const delta=now-last;
-   if(delta>=1000/(effect==='sky'?32:45)){
+   if(delta>=1000/45){
      last=now; elapsed+=Math.min(.08,delta*.001);
      x+=(tx-x)*.15;y+=(ty-y)*.15;
      paint();
@@ -52,9 +51,9 @@ export function renderer(canvas:HTMLCanvasElement,effect:string){
  const resize=new ResizeObserver(()=>{
    const w=canvas.clientWidth,h=canvas.clientHeight;
    if(!w||!h)return;
-   const ratio=Math.min(devicePixelRatio,2,Math.sqrt((effect==='sky'?1150000:950000)/(w*h)));
+   const ratio=Math.min(devicePixelRatio,2,Math.sqrt(950000/(w*h)));
    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);paint();
-   canvas.style.opacity='1';
+   canvas.style.visibility='visible';
  });
  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()});
  resize.observe(canvas);view.observe(canvas);

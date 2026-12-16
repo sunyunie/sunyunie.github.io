@@ -3,9 +3,21 @@ const {name}=Astro.props;
 ---
 <div class={'art '+name}>
 <svg class="fallback" viewBox="-200 -110 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-{name==='tide'&&<><circle r="23" cy="-30" fill="#ddfaff"/>{Array.from({length:35},(_,i)=><ellipse cy={15+3*i} cx={Math.sin(i*17)*i} rx={5+Math.abs(Math.sin(i*14))*26} ry="1" fill="#97dbff"/>)}</>}
-{name==='petal'&&Array.from({length:26},(_,i)=><ellipse transform={`rotate(${i*13.85})`} cy="47" rx="19" ry="54" fill="none" stroke="#ffa7df"/>)}
-{name==='aurora'&&<><path d="M-200 31Q-130 12 -100 34L-59 24 47 69 96 37 115 41 154 17 200 33V110H-200" fill="#124057"/><path d="M-200 58 -160 37 -76 66 0 79 139 49 200 56V110H-200" fill="#081936"/></>}
+{name==='tide'&&<>
+  <circle r="26" cy="-30" fill="var(--cream)"/>
+  <path d="M-200 14H200V110H-200Z" fill="var(--night)"/>
+  {Array.from({length:10},(_,i)=><rect y={17+9*i} x={Math.sin(i*17)*5-24+i*1.5} width={48-i*3} height="3" rx="1.5" fill="var(--cream)"/>)}
+</>}
+{name==='petal'&&<>
+  {Array.from({length:7},(_,i)=><ellipse transform={`rotate(${i*360/7})`} cy="45" rx="24" ry="46" fill="var(--ice)"/>)}
+  <circle r="34" fill="var(--cream)"/><circle r="18" fill="var(--accent)"/>
+</>}
+{name==='aurora'&&<>
+  {['#3057ba','#5286df','var(--ice)'].map((color,i)=>
+  <path transform={`translate(0 ${i*22})`} d="M-220 -60Q-160 -100 -80 -43T70 -45T215 -50" stroke-width="17" stroke={color} fill="none"/>)}
+  <path d="M-200 25Q-130 0 -60 48T62 54T200 15V110H-200" fill="#3057ba"/>
+  <path d="M-200 49Q-90 107 10 74T200 59V110H-200" fill="#1c3486"/>
+</>}
 </svg>
 <canvas data-fx={name} aria-hidden="true"></canvas>
 </div>
