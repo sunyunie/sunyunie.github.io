@@ -1,0 +1,69 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Art from '../components/Art.astro';
+import Hill from '../components/Hill.astro';
+import {getCollection} from 'astro:content';
+const notes=(await getCollection('notes')).sort((a,b)=>b.data.date.getTime()-a.data.date.getTime());
+const works=[
+ {id:'tide',title:'Moonlit Tide',text:'좌우로 움직여 달빛으로 수면에 길을 내 보세요.',x:23,y:29},
+ {id:'petal',title:'Petal Orbit',text:'손끝으로 빛의 궤도를 비틀어 꽃을 피워 보세요.',x:82,y:68},
+ {id:'aurora',title:'Silent Aurora',text:'하늘을 쓸어 오로라의 높이와 색을 바꿔 보세요.',x:67,y:22},
+];
+---
+<Layout>
+ <section class="hero" aria-labelledby="intro">
+  <canvas data-fx="sky" aria-hidden="true"></canvas>
+  <Hill/>
+  <div class="wrap intro">
+    <div class="eyebrow"><i></i> PERSONAL ARCHIVE</div>
+    <h1 id="intro">Sunyunie<sup><Icon name="stars" size={35}/></sup></h1>
+    <p>게임과 코드, 그리고 작은 발견의 기록.</p>
+    <a class="cta" href="#showcase">쇼케이스 보기 <Icon name="down" size={18}/></a>
+  </div>
+ </section>
+ <div class="wrap sections">
+ <section id="showcase">
+  <div class="heading"><h2><Icon name="stars" size={27}/>Showcase</h2>
+   <div class="collection">
+    <button id="count" aria-expanded="false" aria-controls="hint"><Icon name="star" size={16}/> 숨은 별 <b>0 / 3</b></button>
+    <p id="hint" hidden>작품을 열고 반짝이는 별을 눌러 보세요. 세 개를 모으면 언덕 위에 별자리가 나타나요.</p>
+   </div>
+  </div>
+  <div class="grid">
+   {works.map(({id,title,text,x,y})=>
+    <button class="work" data-id={id} data-text={text} data-x={x} data-y={y} aria-label={title+' 열기'}>
+     <Art name={id}/>
+     <span class="badge"><em></em> LIVE</span>
+     <span class="name"><span>{title}</span><Icon name="open" size={19}/></span>
+    </button>
+   )}
+  </div>
+ </section>
+ <section id="notes">
+  <div class="heading"><h2><Icon name="stars" size={27}/>Notes</h2></div>
+  {notes.map(({id,data})=><a class="entry" href={'/notes/'+id+'/'}>
+   <time>{data.date.toISOString().slice(0,10).replaceAll('-','.')}</time>
+   <strong>{data.title}</strong><small>{data.tag}</small><Icon name="arrow"/>
+  </a>)}
+ </section>
+ <section id="about">
+  <div class="heading"><h2><Icon name="stars" size={27}/>About</h2></div>
+  <p>안녕하세요, Sunyunie입니다. 가장 좋아하는 게임은 <strong>Cave Story</strong>와 <strong>Rabi-Ribi</strong>예요.<br/>
+  구름 너머로 이어지는 길과 우연히 발견한 비밀 방처럼, 이곳에도 작은 놀라움을 숨겨 두었습니다.</p>
+ </section>
+ </div>
+ <dialog aria-labelledby="title">
+  <div class="bar"><h2 id="title"></h2><button class="motion" aria-label="애니메이션 일시 정지"><Icon name="pause" size={18}/><Icon name="play" size={18}/></button>
+   <button id="close" aria-label="닫기" autofocus><Icon name="close"/></button></div>
+  <div id="stage">
+   <button id="hiddenStar" aria-label="숨은 별 모으기"><Icon name="star" size={27}/></button>
+  </div>
+  <div class="bar bottom">
+   <button id="prev" aria-label="이전 작품"><Icon name="arrow"/></button>
+   <p id="instruction" aria-live="polite"></p>
+   <button id="next" aria-label="다음 작품"><Icon name="arrow"/></button>
+  </div>
+ </dialog>
+ <script src="../scripts/gallery.ts"></script>
+</Layout>

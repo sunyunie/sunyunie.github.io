@@ -1,0 +1,25 @@
+{
+  "name": "sunyunie",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "npm run check && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/pretendard": "^5.2.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

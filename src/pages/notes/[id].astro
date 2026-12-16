@@ -1,0 +1,17 @@
+---
+import {getCollection,render} from 'astro:content';
+import Layout from '../../components/Layout.astro';
+export async function getStaticPaths(){
+ return (await getCollection('notes')).map(entry=>({params:{id:entry.id},props:{entry}}));
+}
+const {entry}=Astro.props;
+const {Content}=await render(entry);
+const {title,description,date,tag}=entry.data;
+---
+<Layout title={title+' · Sunyunie'} description={description}>
+ <article class="wrap">
+   <a href="/#notes">← 기록 목록</a>
+   <h1>{title}</h1><small>{date.toISOString().slice(0,10)}　·　{tag}</small>
+   <Content/>
+ </article>
+</Layout>

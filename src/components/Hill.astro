@@ -1,0 +1,83 @@
+---
+let seed=173;
+function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const blades = Array.from({length:310},()=>{
+ const x=933+rand()*532, y=471-.058*(x-950)+12*Math.sin((x-949)/69)+rand()*21;
+ const h=(4+rand()**2*36)*(Math.abs(x-1110)<50?.32:1), w=h*(rand()-.22);
+ return {d:`M${x|0} ${y|0}q3 -${h*.6|0} ${w|0} -${h|0}q${3-w|0} ${h*.85|0} ${6-w|0} ${h|0}`, fill:rand()>.88?'#1a3887':'#080f31'};
+});
+const clouds=[
+ {x:-142,y:382,s:1.1},{x:214,y:489,s:.59},{x:447,y:457,s:.55},{x:716,y:397,s:.62},{x:1005,y:352,s:.79},{x:1315,y:167,s:1.45},
+ {x:-260,y:410,s:1.7},{x:166,y:507,s:.85},{x:477,y:512,s:.82},{x:680,y:445,s:.73},{x:875,y:428,s:.44},{x:1169,y:283,s:1.37},
+ {x:-145,y:469,s:1.55},{x:259,y:529,s:1.05},{x:620,y:504,s:.98},{x:804,y:475,s:.94},{x:1312,y:362,s:1.18}
+];
+---
+<div class="hill" aria-hidden="true">
+<svg viewBox="0 0 1440 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="moon" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#bfedff"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#5bceff" stop-opacity=".7"/><stop offset=".36" stop-color="#389cff" stop-opacity=".32"/><stop offset="1" stop-color="#367cff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fur" x1="0" x2=".76" y2=".8"><stop stop-color="#fff"/><stop offset=".48" stop-color="#d7efff"/><stop offset="1" stop-color="#7398e6"/></linearGradient>
+  <linearGradient id="stone" x2=".06" y2="1"><stop stop-color="#0a1747"/><stop offset=".62" stop-color="#060d25"/></linearGradient>
+  {['#77c7ff,#3475dd,#294bac','#458dff,#204cbd,#163683','#2356c9,#142f85,#0a1b55'].map((colors,i)=>
+    <linearGradient id={'bank'+i} gradientUnits="userSpaceOnUse" x2="0" y2="163">{colors.split(',').map((c,j)=><stop offset={[0,.21,1][j]} stop-color={c}/>)}</linearGradient>)}
+  <g id="cloud">
+   <path d="M-44 206Q-48 152 -17 149Q-6 116 35 119Q42 104 62 108Q70 80 103 87Q114 67 145 69Q146 55 166 53Q173 32 194 36C208 -10 284 -16 298 34Q331 22 349 57Q377 53 386 81Q410 73 426 88Q456 83 467 109Q509 106 526 129Q560 151 562 221L228 283Q94 231 58 185Q-2 234-44 206Z"/>
+   <path fill="#b9eaff" opacity=".26" d="M86 88q11-5 17-1 12-21 42-18 1-14 21-16 7-21 28-17C208-10 284-16 298 34Q331 22 349 57Q324 30 296 42C280 3 225-6 208 34Q207 22 210 20Q197 34 197 42Q173 37 169 57Q150 60 149 74Q117 70 105 91Z"/>
+   <path fill="#071962" opacity=".23" d="M71 135Q100 106 158 112Q168 87 195 90Q195 70 221 68Q245 37 278 62Q251 56 252 84Q297 57 321 97Q356 88 370 107Q421 97 466 139Z"/>
+   <path fill="#031647" opacity=".2" d="M183 129Q217 102 268 111Q281 92 315 108Q337 104 351 120L409 135Z"/>
+  </g>
+  <path id="spark" d="M0-9Q.8-1 7 0Q.8 1 0 9Q-.8 1-7 0Q-.8-1 0-9"/>
+ </defs>
+ <g class="depth">
+  <circle cx="936" cy="220" r="300" fill="url(#aura)"/>
+  <circle cx="936" cy="220" r="102" stroke="#87ceff" opacity=".13"/>
+  <circle cx="936" cy="220" r="89" fill="#b8ebff" opacity=".13"/>
+  <circle cx="936" cy="220" r="80" fill="url(#moon)"/>
+  <g fill="#6faee7" opacity=".1">
+   <path d="M861 237Q867 255 890 244T922 252Q950 282 979 250Q991 242 987 218Q987 205 1001 195Q1024 244 976 284Q896 329 861 237"/>
+   <circle cx="883" cy="201" r="13"/><circle cx="896" cy="183" r="5"/><circle cx="970" cy="247" r="9"/>
+  </g>
+  <g fill="#def6ff">
+   {Array.from({length:105},()=><circle cx={rand()*1440} cy={rand()*438} r={.4+rand()*.85} opacity={.35+rand()*.6}/>)}
+   {[[96,174],[157,409],[552,142],[618,311],[763,227],[1096,140],[1205,233],[820,368],[389,93],[1364,131],[1251,91]].map(([x,y])=><g transform={`translate(${x} ${y}) scale(${.55+rand()*.8})`}><use href="#spark" class="twinkle" style={`animation-delay:-${rand()*5}s`}/></g>)}
+  </g>
+  <g class="reward" stroke="#cdefff" fill="none">
+   <path d="M606 242 634 185 671 180 699 128 725 115 715 149 686 196 733 185 752 194 709 215 671 214 669 246 621 253Z" stroke-dasharray="4 5"/>
+   {[[606,242],[634,185],[671,180],[699,128],[725,115],[715,149],[686,196],[733,185],[752,194],[709,215],[671,214],[669,246],[621,253]].map(([x,y])=><use href="#spark" x={x} y={y} fill="white"/>)}
+  </g>
+ </g>
+ <g fill="#b6eaff" opacity=".46">
+ <path d="M756 279q37-7 75-5l15-5h28l15 5 48 2-65 4ZM982 255l40-4 12-4h27l13 5 49 3zM487 377l57-2q41-13 58-5l78 6zM1019 268l99-5 31 4z"/>
+ </g>
+ {[0,1,2].map(i=><g class={'bank b'+i} fill={'url(#bank'+i+')'}>
+  {i===0&&<><use href="#cloud" transform="translate(698 335) scale(.76 .72)"/><use href="#cloud" transform="translate(909 283) scale(.96 .86)"/></>}
+  {clouds.slice(6*i,6*i+6).map(({x,y,s})=><use href="#cloud" transform={`translate(${x-210*s} ${y}) scale(${s*1.22} ${s})`}/>)}
+ </g>)}
+ <g class="foreground">
+ <path d="M897 493l35-18 26-3 24-6 53 6 83-15 69-10 64-6 89 1 120-22v240H981l13-53-32-19-5-41-40-14z" fill="url(#stone)"/>
+ <path d="M898 493l47-19 56 1-73 27-10 30zM936 511l89-19-39 29-20 56-10-30zM1057 489l49-12-42 32-37 75zM1147 472l89-14-32 9-42 35z" fill="#183477" opacity=".6"/>
+ <path d="M908 486Q980 462 1020 474T1160 454T1310 441T1470 420L1460 473 1268 468 1160 479 1090 473 1002 494Z" fill="#0b1c54"/>
+ <path d="M927 476Q982 455 1020 468T1160 448T1310 435T1470 414" stroke="#2956a5" stroke-width="3"/>
+ {blades.map(b=><path {...b}/>)}
+ <path fill="#0b1846" d="M945 487Q1017 469 1042 476L1150 455Q1270 431 1329 447L1470 429 1460 500 1404 473 1299 487 1260 481 1132 502 1063 488 1007 506Z"/><g class="bunny">
+  <path fill="#e13e63" id="tail2" d="M1120 400C1170 424 1186 377 1260 408L1243 413 1253 423C1196 395 1178 444 1120 414Z"/>
+  <path fill="#ff6069" id="tail1" d="M1121 402C1186 376 1194 406 1244 370S1300 339 1330 336L1314 350 1335 355C1292 356 1289 361 1253 388S1178 396 1125 419Z"/>
+  <path fill="url(#fur)" d="M1104 407Q1091 421 1088 448Q1064 451 1077 461Q1125 469 1147 454Q1157 437 1134 402Z"/>
+  <path d="M1104 411Q1093 423 1099 440Q1106 425 1104 411M1135 433Q1116 431 1113 454Q1117 437 1135 433" fill="#87ace6"/>
+  <circle cx="1147" cy="445" r="11" fill="url(#fur)"/>
+  <g class="ears">
+   <path fill="url(#fur)" d="M1098 370C1083 333 1087 294 1097 294S1116 341 1114 364C1124 311 1147 287 1155 299S1148 344 1130 373Z"/>
+   <path fill="#9dace1" d="M1106 360Q1090 304 1096 305Q1105 314 1106 360M1122 365Q1148 300 1151 306Q1156 320 1129 366Z"/>
+  </g>
+  <path fill="url(#fur)" d="M1091 369C1104 350 1142 354 1145 381Q1147 403 1123 411C1099 415 1072 399 1083 385Z"/>
+  <path fill="#fbfeff" d="M1082 393Q1081 388 1090 377Q1095 360 1115 358Q1095 357 1087 376Q1077 389 1082 393"/>
+  <ellipse fill="#172354" cx="1094" cy="384" rx="2.7" ry="4"/>
+  <path d="M1093 402Q1113 411 1139 396L1144 404 1139 412Q1110 423 1092 411Z" fill="#ff6069"/>
+  <path d="M1093 408Q1111 418 1139 404L1139 412Q1110 423 1092 411Z" fill="#da315a"/>
+ </g>
+ {Array.from({length:36},()=>{let x=947+rand()*494,y=468-.06*(x-950)+10*Math.sin((x-949)/69);let h=8+rand()*33;return <g class="sprig" style={`animation-delay:-${rand()*4}s`}><path d={`M${x} ${y+6}q0 -${h*.7} 9 -${h}`} stroke="#275085" stroke-width="2"/><ellipse cx={x+10} cy={y+5-h} rx="3.6" ry="2.4" fill={rand()>.6?'#9bdeff':'#487fe1'}/></g>})}
+ {Array.from({length:29},()=><circle class="mote" cx={843+rand()*590} cy={356+rand()*197} r={1+rand()*2} fill="#b5efff" style={`animation-delay:-${rand()*7}s`}/>)}
+ </g>
+</svg>
+</div>

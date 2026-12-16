@@ -1,0 +1,11 @@
+---
+const {name}=Astro.props;
+---
+<div class={'art '+name}>
+<svg class="fallback" viewBox="-200 -110 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+{name==='tide'&&<><circle r="23" cy="-30" fill="#ddfaff"/>{Array.from({length:35},(_,i)=><ellipse cy={15+3*i} cx={Math.sin(i*17)*i} rx={5+Math.abs(Math.sin(i*14))*26} ry="1" fill="#97dbff"/>)}</>}
+{name==='petal'&&Array.from({length:26},(_,i)=><ellipse transform={`rotate(${i*13.85})`} cy="47" rx="19" ry="54" fill="none" stroke="#ffa7df"/>)}
+{name==='aurora'&&<><path d="M-200 31Q-130 12 -100 34L-59 24 47 69 96 37 115 41 154 17 200 33V110H-200" fill="#124057"/><path d="M-200 58 -160 37 -76 66 0 79 139 49 200 56V110H-200" fill="#081936"/></>}
+</svg>
+<canvas data-fx={name} aria-hidden="true"></canvas>
+</div>
