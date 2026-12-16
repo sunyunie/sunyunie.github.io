@@ -33,6 +33,7 @@ import PlayStar from './PlayStar.astro';
        data-category={game.category} data-status={game.status} data-info={game.info || undefined}
        data-review={game.review}
        data-rating={game.kind==='rated' ? game.rank+'위 · '+game.score+' / 10' : undefined}>
+       <span class="blockFace">
        {game.kind==='favorite' ? <>
          <Cover art={game.art}/>
          <span class="label"><PlayStar status={game.status}/><span>{game.title}</span><small>최애</small><Icon name="open" size={19}/></span>
@@ -41,6 +42,7 @@ import PlayStar from './PlayStar.astro';
          <PlayStar status={game.status}/>
          <span>{game.title}</span>
        </>}
+       </span>
      </button>)}
    </div>
    <p class="noGames" hidden>검색 결과가 없어요.</p>

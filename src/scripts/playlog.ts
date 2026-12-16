@@ -1,4 +1,4 @@
-export {};
+import {blockMotion} from './blockMotion';
 
 const tabs = document.querySelector<HTMLElement>('.gameTabs')!;
 const buttons = [...tabs.querySelectorAll('button')];
@@ -11,17 +11,20 @@ const empty = panel.querySelector<HTMLElement>('.noGames')!;
 const count = panel.querySelector<HTMLElement>('.gameCount')!;
 const topLink = panel.querySelector<HTMLElement>('.gameTop')!;
 const normalize = (value:string)=>value.toLowerCase().replace(/[\s\p{P}]/gu,'');
+const motion=blockMotion(games);
 let categoryGames = games;
 let visible = games;
 let status = 'all';
 
-function update() {
+function update(enter=false) {
+  motion.finish();
   const query=normalize(search.value);
   visible=categoryGames.filter(game=>
     (status==='all'||game.dataset.status===status) && normalize(game.dataset.game!).includes(query)
   );
   const matches=new Set(visible);
   for(const game of games) game.hidden=!matches.has(game);
+  if(!enter) motion.reveal(visible);
   empty.hidden=visible.length>0;
   count.textContent=visible.length+'개 게임';
   topLink.hidden=visible.length<20;
@@ -50,7 +53,7 @@ function selectTab(index:number) {
   }
   status='all';
   search.value='';
-  update();
+  update(true);
 }
 buttons.forEach((button,i)=>{
   button.addEventListener('click',()=>selectTab(i));
@@ -70,7 +73,7 @@ filters.querySelectorAll('button').forEach(button=>button.addEventListener('clic
   status=button.dataset.filter!;
   update();
 }));
-search.addEventListener('input',update);
+search.addEventListener('input',()=>update());
 selectTab(0);
 tabs.hidden=tools.hidden=false;
 
@@ -99,7 +102,13 @@ function show(index:number) {
   review.classList.toggle('unwritten',!data.review);
   bottom.hidden=visible.length===1;
   bottom.querySelector('span')!.textContent=(current+1)+' / '+visible.length;
-  if(!dialog.open) dialog.showModal();
+  if(!dialog.open) {
+    motion.finish();
+    const box=game.getBoundingClientRect();
+    dialog.style.setProperty('--from-x',(box.left+box.width/2-innerWidth/2)*.08+'px');
+    dialog.style.setProperty('--from-y',(box.top+box.height/2-innerHeight/2)*.08+'px');
+    dialog.showModal();
+  }
   dialog.scrollTop=0;
 }
 games.forEach(game=>game.addEventListener('click',()=>show(visible.indexOf(game))));
