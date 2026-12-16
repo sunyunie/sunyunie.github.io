@@ -7,7 +7,7 @@ out vec4 frag;
 const vec3 night=vec3(16,26,73)/255.;
 const vec3 deep=vec3(28,52,134)/255.;
 const vec3 blue=vec3(48,87,186)/255.;
-const vec3 sky=vec3(82,134,223)/255.;
+const vec3 sky=vec3(100,149,237)/255.;
 const vec3 ice=vec3(195,221,255)/255.;
 const vec3 cream=vec3(255,251,236)/255.;
 const vec3 sun=vec3(255,190,91)/255.;

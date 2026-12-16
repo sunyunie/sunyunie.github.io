@@ -13,7 +13,7 @@ const {name}=Astro.props;
   <circle r="34" fill="var(--cream)"/><circle r="18" fill="var(--accent)"/>
 </>}
 {name==='aurora'&&<>
-  {['#3057ba','#5286df','var(--ice)'].map((color,i)=>
+  {['#3057ba','var(--corn)','var(--ice)'].map((color,i)=>
   <path transform={`translate(0 ${i*22})`} d="M-220 -60Q-160 -100 -80 -43T70 -45T215 -50" stroke-width="17" stroke={color} fill="none"/>)}
   <path d="M-200 25Q-130 0 -60 48T62 54T200 15V110H-200" fill="#3057ba"/>
   <path d="M-200 49Q-90 107 10 74T200 59V110H-200" fill="#1c3486"/>

@@ -1,0 +1,70 @@
+---
+interface Props { art:'film'|'blocks'|'game'|'cave'|'ribbon' }
+const {art}=Astro.props;
+---
+<svg class={'cover '+art} viewBox="0 0 540 272" aria-hidden="true" fill="var(--cream)">
+ {art==='film'&&<>
+  <g transform="rotate(-9 270 136)">
+   <g class="roll">
+    <rect x="-100" y="59" width="760" height="154" fill="var(--night)"/>
+    {Array.from({length:36},(_,i)=><g transform={`translate(${i*22-121} 0)`}>
+     <rect y="68" width="12" height="10" rx="2"/><rect y="194" width="12" height="10" rx="2"/>
+    </g>)}
+    {[-2,-1,0,1,2].map(i=><g transform={`translate(${270+i*163} 136)`}>
+      <rect x="-75" y="-50" width="150" height="100" rx="3" fill={i===0?'var(--accent)':'var(--corn)'}/>
+      {i===0?<path d="M-14-28 30 0-14 28Z" fill="var(--night)"/>:<>
+        <circle cx="-36" cy="-18" r="14"/>
+        <path d="M-75 30-37 3-8 24 27-18 75 22V50H-75" fill="#3057ba"/>
+        <path d="M-75 42Q-41 12-5 33T75 23V50H-75" fill="var(--ice)"/>
+      </>}
+    </g>)}
+   </g>
+  </g>
+ </>}
+ {art==='blocks'&&<>
+   <path d="M74 222 307 102 467 187 234 304Z" fill="#1c3486"/>
+   {[[270,90],[196,129],[344,129],[270,168],[270,51]].map(([x,y],i)=>
+     <g transform={`translate(${x} ${y})`}>
+       <g class="unit" style={`--n:${i}`}>
+        <path d="M-66 0 0-34 66 0 0 35Z" fill={i===4?'var(--cream)':'var(--ice)'}/>
+        <path d="M-66 0 0 34V89L-66 55Z" fill={i===4?'var(--accent)':'var(--corn)'}/>
+        <path d="M66 0 0 34V89L66 55Z" fill={i===4?'#e59032':'#3057ba'}/>
+       </g>
+     </g>
+   )}
+ </>}
+ {art==='game'&&<g fill="var(--night)">
+  <rect x="142" y="65" width="256" height="142" rx="71"/>
+  <path d="M209 110v52m-26-26h52" stroke="var(--cream)" stroke-width="14"/>
+  <circle cx="309" cy="146" r="13" fill="var(--ice)"/><circle cx="344" cy="123" r="13" fill="var(--accent)"/>
+ </g>}
+ {art==='cave'&&<>
+  <circle cx="293" cy="128" r="63"/>
+  <path d="M0 167Q56 110 93 145T186 158T295 172T430 150T540 141V272H0Z" fill="var(--ice)"/>
+  <path d="M0 194Q63 161 160 195T319 182T540 211V272H0Z" fill="#3057ba"/>
+  <path fill="var(--night)" d="M0 0H540V272H0Z M79 272L117 226 165 213 151 155 174 111 175 69 205 89 231 45 292 49 320 36 375 79 394 132 388 193 444 206 468 272Z" fill-rule="evenodd"/>
+  <path d="M0 272V220L103 206 146 222 225 237 238 272ZM540 272V212L476 207 401 236 321 242 304 272Z" fill="#1c3486"/>
+ </>}
+ {art==='ribbon'&&<>
+  {[0,1,2,3].map(i=><ellipse cx="270" cy="136" rx={90+i*40} ry={44+i*16} fill="none" stroke="var(--ice)" stroke-width="3" transform="rotate(-16 270 136)"/>)}
+  <g class="orbit">
+   {Array.from({length:12},(_,i)=><circle transform={`rotate(${i*30} 270 136)`} cx="270" cy="33" r="8"/>)}
+  </g>
+  <g transform="rotate(-14 270 136)">
+   <path d="M270 136 181 89Q153 145 181 183ZM270 136 359 89Q387 145 359 183Z" fill="var(--night)"/>
+   <circle cx="270" cy="136" r="22" fill="var(--accent)"/>
+  </g>
+ </>}
+</svg>
+<style>
+.cover{display:block;width:100%;height:auto;background:var(--corn)}
+.blocks{background:var(--night)}
+.ribbon{background:var(--corn)}
+.film,.game{background:var(--cream)}
+.roll,.orbit,.unit{transition:transform .55s var(--spring);transform-origin:center}
+.unit{transition-delay:calc(var(--n) * .03s)}
+:global(.project:is(:hover,:focus-within)) .roll{transform:translateX(30px)}
+:global(.project:is(:hover,:focus-within)) .unit{transform:translateY(calc(-4px * var(--n)))}
+:global(details:is(:hover,[open])) .orbit{transform:rotate(45deg)}
+:global(.still) .cover *{transition:none}
+</style>

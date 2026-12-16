@@ -26,6 +26,15 @@ description: 오늘 작업한 내용과 다음에 시도할 것들.
 본문을 씁니다.
 ```
 
+## 포트폴리오 편집
+
+Codex에 자료와 함께 “이 게임을 10점 만점에 8.5점으로 등록하고 후기를 발행해 줘”, “이 그림 두 장을 2025년 작품으로 올려 줘”처럼 요청할 수 있습니다. 예시는 실제 기록에 포함되지 않습니다.
+
+- **게임 평가**는 `src/data/games.json`에서 관리합니다. 일반 게임에는 `title`, `score`(0~10), `review`를 넣습니다. 동점은 같은 순위를 씁니다. 최애는 `favorite: true`로 분리하며 점수 필드를 넣으면 빌드 검사가 실패합니다.
+- **작업물**은 `src/data/projects.json`에서 관리합니다. `year`, `type`(게임 또는 툴), `title`, `description`, `links`(name과 url)를 입력합니다. 첫 링크가 표지의 이동 대상입니다. 연도별로 최신순으로 묶입니다. 기존 도구의 연도는 GitHub 저장소 생성 시점을 기준으로 했습니다.
+- **그림**은 공개용 이미지 파일을 `src/drawings/`에 두고 `src/data/drawings.json`에 `file`, `title`, `year`, `alt`를 등록합니다. 확장자는 소문자 png, jpg, jpeg, webp, avif 중에서 선택합니다. 등록한 그림이 있으면 그림 탭이 먼저 열립니다.
+- **외부 링크**는 `src/data/portfolio.ts`의 profiles에서 바꿀 수 있습니다.
+
 ## 로컬 실행과 발행
 
 Node.js 24 최신 패치 버전을 권장합니다. 처음에는 `npm ci`, 미리보기는 `npm run dev`, 검사와 정적 빌드는 `npm run verify`로 실행합니다. main에 푸시하면 GitHub Actions가 검사 후 GitHub Pages로 배포합니다. 저장소와 커밋 기록은 공개됩니다.

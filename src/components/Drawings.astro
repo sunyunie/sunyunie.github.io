@@ -1,0 +1,76 @@
+---
+import { Image, getImage } from 'astro:assets';
+import {z} from 'astro/zod';
+import list from '../data/drawings.json';
+import Icon from './Icon.astro';
+
+const images=import.meta.glob<{default: ImageMetadata}>('../drawings/*.{png,jpg,jpeg,webp,avif}');
+const drawings=z.object({file:z.string(), title:z.string().trim().min(1), year:z.number().int(), alt:z.string().trim().min(1)}).array().parse(list);
+const art=await Promise.all(drawings.sort((a,b)=>b.year-a.year).map(async drawing=>{
+ const load=images['../drawings/'+drawing.file];
+ if(!load)throw new Error('그림 파일을 찾지 못했습니다. '+drawing.file);
+ const {default:src}=await load();
+ const large=await getImage({src,format:'webp',width:Math.min(2048,src.width),quality:94});
+ return {...drawing,src,large:large.src};
+}));
+---
+<div class="galleryNav" role="group" aria-label="갤러리 종류">
+ <button aria-controls="drawings" aria-pressed={!!art.length}>그림</button>
+ <button aria-controls="interactive" aria-pressed={!art.length}>인터랙티브</button>
+</div>
+<div id="drawings" hidden={!art.length}>
+ {art.length===0 ? <p class="empty">아직 공개한 그림이 없어요.</p>:
+ <div class="grid">
+ {art.map(a=><button class="drawing" data-src={a.large}>
+   <Image src={a.src} alt={a.alt} width={Math.min(850,a.src.width)} format="webp" loading="lazy"/>
+   <span class="name"><span>{a.title}</span><small>{a.year}</small></span>
+ </button>)}
+ </div>}
+</div>
+<dialog id="viewer" aria-labelledby="artTitle">
+ <div class="bar"><h2 id="artTitle"></h2><button aria-label="닫기" autofocus><Icon name="close"/></button></div>
+ <div class="picture"><img alt=""/></div>
+ <div class="bar bottom">
+  <button aria-label="이전 그림"><Icon name="arrow"/></button><span aria-live="polite"></span>
+  <button aria-label="다음 그림"><Icon name="arrow"/></button>
+ </div>
+</dialog>
+<script>
+ const viewer=document.querySelector<HTMLDialogElement>('#viewer')!;
+ const cards=[...document.querySelectorAll<HTMLButtonElement>('.drawing')];
+ const tabs=[...document.querySelectorAll<HTMLButtonElement>('.galleryNav button')];
+ function select(active:HTMLButtonElement) {
+   for(const tab of tabs){
+     tab.setAttribute('aria-pressed',String(tab===active));
+     document.getElementById(tab.getAttribute('aria-controls')!)!.hidden=tab!==active;
+   }
+ }
+ for(const tab of tabs)tab.onclick=()=>select(tab);
+ const showInteractive=()=>{
+   if(location.hash==='#interactive')select(tabs[1]);
+   if(location.hash==='#drawings')select(tabs[0]);
+ };
+ showInteractive();
+ window.addEventListener('hashchange',showInteractive);
+ let i=0;
+ const [close,prev,next]=viewer.querySelectorAll('button');
+ prev.hidden=next.hidden=cards.length<2;
+ function show(n:number){
+   i=(n+cards.length)%cards.length;
+   const card=cards[i],img=viewer.querySelector('img')!;
+   img.src=card.dataset.src!;
+   img.alt=card.querySelector('img')!.alt;
+   viewer.querySelector('h2')!.textContent=card.querySelector('.name span')!.textContent;
+   viewer.querySelector('.bottom span')!.textContent=(i+1)+' / '+cards.length+' · '+card.querySelector('small')!.textContent;
+   if(!viewer.open)viewer.showModal();
+ }
+ cards.forEach((card,index)=>card.onclick=()=>show(index));
+ close.onclick=()=>viewer.close();
+ prev.onclick=()=>show(i-1);
+ next.onclick=()=>show(i+1);
+ viewer.addEventListener('keydown',e=>{
+   if(e.key==='ArrowLeft')show(i-1);
+   if(e.key==='ArrowRight')show(i+1);
+ });
+ viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
+</script>

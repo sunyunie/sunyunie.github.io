@@ -2,6 +2,8 @@
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/pretendard/dynamic-subset.css';
 import '../styles/site.css';
+import '../styles/portfolio.css';
+import Secret from './Secret.astro';
 import Icon from './Icon.astro';
 const {title='Sunyunie',description='게임과 코드, 그리고 작은 발견들을 기록하는 Sunyunie의 개인 공간.'}=Astro.props;
 ---
@@ -17,16 +19,15 @@ const {title='Sunyunie',description='게임과 코드, 그리고 작은 발견�
  <header class="wrap">
    <a class="logo" href="/" aria-label="Sunyunie 홈"><Icon name="moon" size={34}/></a>
    <nav id="nav" aria-label="주 메뉴">
-     <a href="/#home">홈</a><a href="/#showcase">쇼케이스</a><a href="/#notes">기록</a><a href="/#about">소개</a>
+     <a href="/#home">홈</a><a href="/#projects">작업물</a><a href="/#games">게임 평가</a><a href="/#showcase">갤러리</a><a href="/#notes">기록</a><a href="/#about">소개</a>
    </nav>
    <div class="actions">
     <button class="motion" aria-label="애니메이션 일시 정지" title="애니메이션 일시 정지"><Icon name="pause" size={18}/><Icon name="play" size={18}/></button>
-    <a href="https://github.com/sunyunie" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><Icon name="code" size={23}/></a>
     <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="메뉴"><Icon name="menu"/></button>
    </div>
  </header>
  <main><slot/></main>
- <footer class="wrap"><span>© {new Date().getFullYear()} Sunyunie</span><a href="#home" aria-label="맨 위로"><Icon name="up" size={18}/></a></footer>
+ <footer class="wrap"><span>© {new Date().getFullYear()} Sunyunie</span><Secret/><a href="#home" aria-label="맨 위로"><Icon name="up" size={18}/></a></footer>
  <script>
   const but=document.querySelector('#menu')!;
   const nav=document.querySelector('nav')!;

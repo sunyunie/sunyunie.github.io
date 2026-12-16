@@ -1,4 +1,9 @@
 ---
+import Projects from '../components/Projects.astro';
+import Playlog from '../components/Playlog.astro';
+import Drawings from '../components/Drawings.astro';
+import {profiles} from '../data/portfolio';
+import drawings from '../data/drawings.json';
 import Layout from '../components/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Art from '../components/Art.astro';
@@ -17,13 +22,20 @@ const works=[
   <NightSky/>
   <div class="wrap intro">
     <h1 id="intro" aria-label="Sunyunie"><Wordmark/></h1>
-    <p>게임과 코드, 그리고 작은 발견의 기록.</p>
+    <p>게임과 툴을 만들고 그림을 그리는 Sunyunie입니다.</p>
+    <div class="outbound profiles">
+      {profiles.map(([name,url])=><a href={url} rel="noopener" target="_blank">{name}<Icon name="open" size={15}/></a>)}
+    </div>
   </div>
-  <a class="cta" href="#showcase" aria-label="쇼케이스 보기"><Icon name="down" size={30}/></a>
+  <a class="cta" href="#projects" aria-label="작업물 보기"><Icon name="down" size={30}/></a>
  </section>
+ <Projects/>
+ <Playlog/>
  <section id="showcase">
   <div class="wrap">
-  <h2>Showcase</h2>
+  <h2>Art Gallery</h2>
+  <Drawings/>
+  <div id="interactive" hidden={drawings.length>0}>
   <div class="grid">
    {works.map(({id,title,text,x,y})=>
     <button class="work" data-id={id} data-text={text} data-x={x} data-y={y} aria-label={title+' 열기'}>
@@ -35,6 +47,7 @@ const works=[
   <div class="collection">
     <button id="count" aria-expanded="false" aria-controls="hint"><Icon name="moon" size={19}/> 달 조각 <b>0 / 3</b></button>
     <p id="hint" hidden>작품 속 작은 초승달을 눌러 보세요. 세 조각을 모으면 첫 화면의 달이 바뀝니다.</p>
+  </div>
   </div>
   </div>
  </section>
@@ -50,11 +63,11 @@ const works=[
  <section id="about">
   <div class="wrap">
   <h2>About</h2>
-  <p>안녕하세요, Sunyunie입니다. 가장 좋아하는 게임은 <strong>Cave Story</strong>와 <strong>Rabi-Ribi</strong>예요.<br/>
+  <p>가장 좋아하는 게임은 <strong>Cave Story</strong>와 <strong>Rabi-Ribi</strong>예요.<br/>
   구름 너머로 이어지는 길과 우연히 발견한 비밀 방처럼, 이곳에도 작은 놀라움을 숨겨 두었습니다.</p>
   </div>
  </section>
- <dialog aria-labelledby="title">
+ <dialog id="exhibit" aria-labelledby="title">
   <div class="bar"><h2 id="title"></h2><button class="motion" aria-label="애니메이션 일시 정지"><Icon name="pause" size={18}/><Icon name="play" size={18}/></button>
    <button id="close" aria-label="닫기" autofocus><Icon name="close"/></button></div>
   <div id="stage">

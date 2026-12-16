@@ -1,0 +1,24 @@
+---
+import {projects,years} from '../data/portfolio';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+---
+<section id="projects" class="shelf">
+ <div class="wrap">
+  <h2>Projects</h2>
+  {years.map(year=><div class="year">
+   <h3>{year}</h3>
+   <div class="duo">
+   {projects.filter(project=>project.year===year).map(project=>
+    <div class="project">
+      <a href={project.links[0].url} target="_blank" rel="noopener" aria-label={project.title+' 열기'}><Cover art={project.art}/></a>
+      <div class="label"><h4>{project.title}</h4><small>{project.type}</small></div>
+      <p>{project.description}</p>
+      <div class="outbound">{project.links.map(link=>
+        <a href={link.url} target="_blank" rel="noopener">{link.name}<Icon name="open" size={16}/></a>)}
+      </div>
+    </div>)}
+   </div>
+  </div>)}
+ </div>
+</section>

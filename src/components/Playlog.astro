@@ -1,0 +1,27 @@
+---
+import {favorites,rankings} from '../data/portfolio';
+import Cover from './Cover.astro';
+import Icon from './Icon.astro';
+---
+<section id="games" class="shelf">
+ <div class="wrap">
+  <h2>Play Log</h2>
+  <div class="duo">
+   {favorites.map(fav=>
+    <details class="favorite">
+      <summary>
+        <Cover art={fav.art}/>
+        <span class="label"><span>{fav.title}</span><small>최애</small><Icon name="down" size={19}/></span>
+      </summary>
+      <p>{fav.review||'점수로 매길 수 없는 제 인생 게임이에요.'}</p>
+    </details>)}
+  </div>
+  {rankings.length>0&&<div class="ratings">
+    <h3>게임 순위</h3>
+    {rankings.map(game=><details>
+      <summary><b>{game.rank}위</b><strong>{game.title}</strong><span>{game.score} / 10</span><Icon name="down" size={19}/></summary>
+      <p>{game.review}</p>
+    </details>)}
+  </div>}
+ </div>
+</section>

@@ -24,7 +24,7 @@ const banks = [
    C1160 178 1199 139 1243 149 Q1278 114 1322 149
    C1336 112 1392 88 1426 122 Q1503 107 1505 184
    Q1536 179 1558 213 Q1565 241 1600 241`},
- {seconds:74, color:'#5286df', y:287, shape:`
+ {seconds:74, color:'var(--corn)', y:287, shape:`
    C42 287 53 263 99 267 Q109 234 159 245 Q169 214 196 215
    C192 136 306 116 337 189 Q378 174 403 220
    C451 207 497 237 503 280 Q534 274 552 293 Q626 318 722 309
@@ -81,7 +81,7 @@ function repeatPath({shape,y}:typeof banks[number]){
 @keyframes drift{to{transform:translate3d(-50%,0,0)}}
 @media(max-width:1120px){.sea{left:min(0px,76% - 851.2px)}}
 @media(max-width:680px){
- .moon{top:51%;left:64%;width:clamp(90px,24vw,116px)}
+ .moon{top:54%;left:64%;width:clamp(90px,24vw,116px)}
  .sea{left:calc(64% - 545px)}
  .drift{width:max(1440px,200%);height:46%}
 }

@@ -1,6 +1,6 @@
 import {renderer,reduced} from './render';
 const get=(id:string)=>document.getElementById(id)!;
-const dialog=document.querySelector('dialog')!;
+const dialog=document.querySelector<HTMLDialogElement>('#exhibit')!;
 const works=[...document.querySelectorAll<HTMLButtonElement>('.work')];
 const piece=get('fragment'),stage=get('stage'),message=get('instruction');
 const controls=document.querySelectorAll<HTMLButtonElement>('.motion');
@@ -12,11 +12,13 @@ function motion(){
    el.title=paused?'애니메이션 재생':'애니메이션 일시 정지';
    el.setAttribute('aria-label',el.title);
  });
- effects.forEach((fx,i)=>fx?.pause(paused||(dialog.open&&current!==i)));
+ effects.forEach((fx,i)=>fx?.pause(paused||(!!document.querySelector('dialog[open]')&&(!dialog.open||current!==i))));
 }
 controls.forEach(el=>el.onclick=()=>{paused=!paused;motion()});
 reduced.addEventListener('change',()=>{paused=reduced.matches;motion()});
 motion();
+const observer=new MutationObserver(motion);
+document.querySelectorAll('dialog').forEach(d=>observer.observe(d,{attributes:true,attributeFilter:['open']}));
 
 // Keep discoveries from the original collection.
 const key='sunyunie-stars-1';
