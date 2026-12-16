@@ -2,7 +2,7 @@
 
 [홈페이지](https://sunyunie.github.io/) · [배포 현황](https://github.com/sunyunie/sunyunie.github.io/actions)
 
-Astro로 만드는 정적 블로그와 인터랙티브 전시입니다. 언덕과 구름은 SVG, 밤하늘과 세 작품은 WebGL 2와 GLSL로 그립니다. 글꼴은 사이트에서 직접 제공합니다.
+Astro로 만드는 정적 블로그와 인터랙티브 전시입니다. 달과 구름은 SVG, 밤하늘과 세 작품은 WebGL 2와 GLSL로 그립니다. 글꼴은 사이트에서 직접 제공합니다.
 
 ## 글 쓰기
 
@@ -32,8 +32,8 @@ Node.js 24 최신 패치 버전을 권장합니다. 처음에는 `npm ci`, 미�
 
 ## 장면 구성
 
-- `src/components/Hill.astro`에서 언덕과 달, 구름, 토끼를 그립니다.
+- `src/components/NightSky.astro`에서 달과 다섯 겹의 구름을 그립니다. 각 층의 `seconds`가 한 바퀴 도는 시간입니다.
 - `src/scripts/light.glsl`에 하늘과 세 전시의 프래그먼트 셰이더가 있습니다.
 - `src/scripts/render.ts`가 화면 크기와 포인터 입력, 그리기 주기를 관리합니다.
-- `src/scripts/gallery.ts`가 목도리, 전시 탐색, 숨은 별을 관리합니다. 수집 상태는 브라우저의 로컬 저장소에만 남습니다.
+- `src/scripts/gallery.ts`가 전시 탐색과 숨은 별을 관리합니다. 수집 상태는 브라우저의 로컬 저장소에만 남습니다.
 - `src/styles/site.css`에서 배치와 모션을 조정합니다.

@@ -18,21 +18,6 @@ controls.forEach(el=>el.onclick=()=>{paused=!paused;motion()});
 reduced.addEventListener('change',()=>{paused=reduced.matches;motion()});
 motion();
 
-// Two independent ribbons travel outward from the scarf knot.
-const long=get('tail1'),short=get('tail2');
-let time=0,prev=0,inView=false;
-const hill=document.querySelector('.hill')!;
-new IntersectionObserver(([e])=>inView=e.isIntersecting).observe(hill);
-function wind(now:number){
- requestAnimationFrame(wind);
- if(paused||!inView||dialog.open||now-prev<30)return;
- time+=Math.min(.08,(now-prev)/1000);prev=now;
- const a=Math.sin(time*2.3)*10,b=Math.sin(time*2.3-1.6)*13,c=Math.sin(time*2.3-3.2)*16;
- long.setAttribute('d',`M1121 402C1186 ${376+a} 1194 ${406+a} 1244 ${370+b}S1300 ${339+c} 1330 ${336+c}l-16 14 21 5C1292 ${356+c} 1289 ${361+b} 1253 ${388+b}S1178 ${396+a} 1125 419Z`);
- short.setAttribute('d',`M1120 400C1170 ${424-b} 1186 ${377-b} 1260 ${408-c}l-17 5 10 10C1196 ${395-b} 1178 ${444-b} 1120 414Z`);
-}
-requestAnimationFrame(wind);
-
 works.forEach((card,i)=>{
  if(!effects[i+1])card.querySelector('.badge')!.textContent='SVG';
 });
@@ -50,7 +35,7 @@ function update(){
    card.classList.toggle('found',done);
    if(done)card.querySelector('.badge')!.textContent='✦ 발견';
  });
- if(found.size===works.length)hint.textContent='밤하늘에 토끼 별자리가 나타났어요!';
+ if(found.size===works.length)hint.textContent='밤하늘에 별자리가 나타났어요!';
 }
 update();
 function showHint(value:boolean){hint.hidden=!value;count.setAttribute('aria-expanded',String(value))}
@@ -74,7 +59,7 @@ function display(n:number){
 star.onclick=()=>{
  found.add(works[current].dataset.id!);update();
  try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
- message.textContent=found.size===works.length?'모두 찾았어요! 언덕 위에 토끼 별자리가 나타났어요.':'숨은 별을 찾았어요!  ✦  '+found.size+' / '+works.length;
+ message.textContent=found.size===works.length?'모두 찾았어요! 밤하늘에 별자리가 나타났어요.':'숨은 별을 찾았어요!  ✦  '+found.size+' / '+works.length;
  star.hidden=true;
  get('close').focus();
  if(!paused)for(let j=0;j<16;j++){

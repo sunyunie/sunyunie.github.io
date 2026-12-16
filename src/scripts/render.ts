@@ -26,9 +26,7 @@ export function renderer(canvas:HTMLCanvasElement,effect:string){
  const move=(e:PointerEvent)=>{
    const b=canvas.getBoundingClientRect();
    tx=(e.clientX-b.left)/b.width*2-1;ty=1-(e.clientY-b.top)/b.height*2;
-   if(effect==='sky'&&!paused){
-     target.style.setProperty('--dx',tx*9+'px');target.style.setProperty('--dy',ty*6+'px');
-   }
+   if(effect==='sky'&&paused)return;
    if(paused){x=tx;y=ty;paint()}
  };
  function paint(){

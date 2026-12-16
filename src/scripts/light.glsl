@@ -23,24 +23,26 @@ float stars(vec2 p,float density){
   float k=pow(s,5.)*(.7+.3*sin(t*(1.+s)+s*311.));
   return k*(1.6*exp(-r*r*530.)+.23*exp(-r*12.));
 }
-float streak(vec2 p, vec2 origin, float phase){
-  float a=mod(t+phase,9.);
-  vec2 d=p-origin-vec2(-.58,-.26)*min(a,2.);
-  float along=dot(d,vec2(.9125,.40905));
-  float crossD=abs(dot(d,vec2(-.40905,.9125)));
-  return (exp(-crossD*750.)*smoothstep(-.003,.002,along)*exp(-max(along,0.)*7.)+
-    exp(-length(d)*160.))*smoothstep(0.,.3,a)*(1.-smoothstep(.9,1.55,a));
+// The tail tapers in flight and fades before the next pass.
+float streak(vec2 p, vec2 origin, float age){
+  if(age>1.6)return 0.;
+  vec2 dir=vec2(.916515,.4);
+  vec2 d=p-origin+dir*age*.49;
+  float along=dot(d,dir);
+  float crossD=abs(dot(d,vec2(-dir.y,dir.x)));
+  float tail=exp(-crossD*670.)*smoothstep(-.002,.002,along)*exp(-max(along,0.)*11.);
+  return (tail+1.3*exp(-length(d)*225.))*smoothstep(0.,.25,age)*(1.-smoothstep(.85,1.6,age));
 }
 vec3 sky(vec2 p,vec2 uv){
-  vec3 col=mix(vec3(.014,.023,.091),vec3(.056,.17,.49),pow(1.-uv.y,1.5));
-  vec2 q=p-vec2(.15,-.15);
-  float band=exp(-abs(q.y-q.x*.32)*3.);
-  float n=noise(p*3.+t*.012)*.6+noise(p*8.-t*.017)*.3+noise(p*23.)*.1;
-  col+=vec3(.06,.159,.42)*band*n*n;
-  col+=vec3(.06,.18,.48)*exp(-length(q)*2.);
-  p+=pointer*.019;
-  col+=vec3(.7,.84,1.)*(stars(p,24.)*.82+stars(p+1.,53.)*.52);
-  col+=vec3(.49,.76,1.)*(streak(p,vec2(.28,.49),.08)+streak(p,vec2(1.08,.42),5.));
+  float horizon=smoothstep(0.,.87,1.-uv.y);
+  vec3 col=mix(vec3(.012,.021,.094),vec3(.05,.157,.55),horizon*horizon);
+  vec2 q=uv-vec2(.72,.38);
+  col+=vec3(.09,.24,.45)*exp(-dot(q,q)*9.);
+  p+=pointer*.007;
+  col+=vec3(.75,.88,1.)*(stars(p,16.)*.80+stars(p+1.,38.)*.35);
+  float aspect=size.x/size.y;
+  col+=vec3(.64,.83,1.)*(streak(p,vec2(.165*aspect,.37),mod(t+.03,13.))
+    +streak(p,vec2(.47*aspect,.3),mod(t+5.,17.)));
   return col;
 }
 vec3 tide(vec2 p){

@@ -2,7 +2,7 @@
 import Layout from '../components/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Art from '../components/Art.astro';
-import Hill from '../components/Hill.astro';
+import NightSky from '../components/NightSky.astro';
 import {getCollection} from 'astro:content';
 const notes=(await getCollection('notes')).sort((a,b)=>b.data.date.getTime()-a.data.date.getTime());
 const works=[
@@ -14,7 +14,7 @@ const works=[
 <Layout>
  <section class="hero" aria-labelledby="intro">
   <canvas data-fx="sky" aria-hidden="true"></canvas>
-  <Hill/>
+  <NightSky/>
   <div class="wrap intro">
     <div class="eyebrow"><i></i> PERSONAL ARCHIVE</div>
     <h1 id="intro">Sunyunie<sup><Icon name="stars" size={35}/></sup></h1>
@@ -27,7 +27,7 @@ const works=[
   <div class="heading"><h2><Icon name="stars" size={27}/>Showcase</h2>
    <div class="collection">
     <button id="count" aria-expanded="false" aria-controls="hint"><Icon name="star" size={16}/> 숨은 별 <b>0 / 3</b></button>
-    <p id="hint" hidden>작품을 열고 반짝이는 별을 눌러 보세요. 세 개를 모으면 언덕 위에 별자리가 나타나요.</p>
+    <p id="hint" hidden>작품을 열고 반짝이는 별을 눌러 보세요. 세 개를 모으면 밤하늘에 별자리가 나타나요.</p>
    </div>
   </div>
   <div class="grid">

@@ -1,0 +1,113 @@
+---
+// Each arc records the crest and the following valley. One period is 1440 units.
+const banks = [
+ { seconds: 186, color: '#67b7ff', arcs: [
+  [36,365,63,376],[123,348,200,396],[235,388,274,409],[321,392,366,410],
+  [411,398,443,422],[481,413,509,423],[572,397,632,413],[674,389,713,396],
+  [774,347,825,371],[862,363,915,400],[962,387,997,403],[1040,384,1073,398],
+  [1114,374,1133,378],[1192,326,1258,350],[1297,336,1326,340],[1380,311,1440,370]
+ ]},
+ { seconds: 112, color: '#327fef', arcs: [
+  [46,404,84,420],[136,391,194,431],[238,413,286,445],[309,438,330,449],
+  [374,436,420,460],[483,440,537,454],[589,420,633,439],[688,421,731,442],
+  [784,406,823,417],[870,385,923,411],[963,405,1005,440],[1058,419,1091,424],
+  [1163,367,1227,408],[1265,393,1299,406],[1363,351,1440,414]
+ ]},
+ { seconds: 74, color: '#2054c8', arcs: [
+  [71,411,146,477],[191,461,229,480],[306,436,381,488],[443,474,511,512],
+  [579,490,609,494],[655,473,705,493],[798,439,869,483],[912,463,951,472],
+  [1021,430,1100,491],[1164,454,1201,462],[1280,397,1364,467],[1403,449,1440,462]
+ ]},
+ { seconds: 50, color: '#142f89', arcs: [
+  [61,480,120,501],[211,453,301,526],[346,513,393,548],[461,526,513,547],
+  [594,506,653,536],[725,514,770,540],[807,531,844,542],[938,467,1029,537],
+  [1091,515,1131,531],[1196,490,1259,508],[1334,448,1440,510]
+ ]},
+ { seconds: 34, color: '#0c1b54', arcs: [
+  [100,503,192,575],[277,554,353,608],[408,591,464,604],[545,562,632,595],
+  [719,547,788,584],[840,572,882,586],[978,517,1080,590],[1144,570,1194,589],
+  [1314,501,1440,565]
+ ]}
+];
+function outline(arcs:number[][]) {
+  let x=0, y=arcs[arcs.length-1][3];
+  let d='M0 '+y;
+  // One continuous path across both copies avoids subpixel gaps when scrolling.
+  for (const offset of [0,1440]) {
+    for (const [peak,top,end,bottom] of arcs) {
+      const a=peak+offset, b=end+offset;
+      const dx=a-x, w=b-a;
+      d+=' C'+[x+dx*.16,top+(y-top)*.31,a-dx*.48,top,a,top].map(Math.round).join(' ');
+      d+=' C'+[a+w*.48,top,b-w*.16,top+(bottom-top)*.31,b,bottom].map(Math.round).join(' ');
+      x=b; y=bottom;
+    }
+  }
+  return d+' V654H0Z';
+}
+let seed=391;
+function rand(){ seed=seed*16807%2147483647;return seed/2147483647 }
+const sparks=[[8,23],[27,14],[39,58],[51,34],[54,51],[66,19],[82,27],[92,44],[88,12],[46,15]];
+---
+<div class="sky" aria-hidden="true">
+  {Array.from({length:84},()=> <i class="pin" style={`left:${rand()*100}%;top:${rand()*68}%;opacity:${.26+.68*rand()}`}/>)}
+  {sparks.map(([x,y])=>
+    <svg class="twinkle" style={`left:${x}%;top:${y}%;width:${7+rand()*9}px;animation-delay:-${rand()*8}s`} viewBox="0 0 16 20">
+      <path fill="#ddf4ff" d="M8 0Q9 9 16 10Q9 11 8 20Q7 11 0 10Q7 9 8 0"/>
+    </svg>
+  )}
+  <div class="moon"></div>
+  <svg class="reward" viewBox="0 0 180 90" fill="#fff">
+    <path d="M6 70 53 39 85 50 118 17 165 29" fill="none" stroke="#c7e6ff" stroke-opacity=".62" stroke-dasharray="3 5"/>
+    {[[6,70],[53,39],[85,50],[118,17],[165,29]].map(([cx,cy])=><circle {cx} {cy} r="3"/>)}
+  </svg>
+  <div class="sea">
+    <svg class="drift wisps" viewBox="0 0 2880 640" preserveAspectRatio="none">
+      {[0,1440].map(x=><g transform={`translate(${x} 0)`} fill="#92cdff">
+        <path d="M510 349 Q550 346 578 347 Q603 326 635 342 Q658 338 677 347 L731 349Z"/>
+        <path d="M834 313 Q857 309 888 309 Q903 295 925 300 C946 271 989 272 1004 300 Q1027 295 1040 308 Q1087 309 1102 313Z"/>
+        <path d="M1090 326 Q1166 320 1212 325Z M1170 251 Q1203 250 1216 248 Q1240 227 1267 245 Q1292 241 1300 248 Q1336 249 1341 251Z"/>
+      </g>)}
+    </svg>
+    {banks.map(({color,seconds,arcs})=>
+      <svg class="drift bank" style={`animation-duration:${seconds}s`} viewBox="0 300 2880 340" preserveAspectRatio="none">
+        <path fill={color} d={outline(arcs)}/>
+      </svg>
+    )}
+  </div>
+</div>
+<style>
+.sky,.sea{position:absolute;inset:0;pointer-events:none}
+.pin,.twinkle,.reward,.moon{position:absolute}
+.pin{height:2px;width:2px;border-radius:50%;background:#def4ff}
+.twinkle{animation:shine 6s ease-in-out infinite}
+.moon{
+  left:72%;top:37%;width:clamp(112px,10.6vw,200px);aspect-ratio:1;border-radius:50%;
+  background:#f5fcff;box-shadow:0 0 42px #a4eaff63,0 0 124px 28px #439aff55;
+  transform:translate(-50%,-50%);
+}
+.moon:before{
+  content:"";position:absolute;inset:-130%;border-radius:50%;
+  background:radial-gradient(closest-side,#d8f6ff45,transparent);animation:breathe 11s ease-in-out infinite;
+}
+.drift{position:absolute;bottom:0;left:0;width:max(200%,2100px);height:100%;animation:drift 235s linear infinite;will-change:transform}
+.bank{height:45%}
+.sea{transform:skewY(-1.8deg);transform-origin:bottom right}
+
+.wisps{opacity:.53;bottom:1%}
+.reward{width:12%;top:31%;left:48%;opacity:0;transition:opacity 1.2s;filter:drop-shadow(0 0 6px #4fcfff)}
+:global(.complete) .reward{opacity:1}
+
+@keyframes drift{to{transform:translate3d(-50%,0,0)}}
+@keyframes shine{0%,100%{opacity:.38;transform:scale(.67)}45%{opacity:1;transform:scale(1)}}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+@media(max-width:1050px){
+ .sea{left:calc(72% - 756px)}
+}
+@media(max-width:680px){
+ .moon{top:55%;left:69%;width:clamp(82px,20vw,111px)}
+ .sea{top:29%;left:calc(69% - 540px);transform:none}
+ .bank{height:53.125%}
+ .drift{width:1560px}
+ .reward{width:28%;top:52%;left:18%}
+}
+</style>
