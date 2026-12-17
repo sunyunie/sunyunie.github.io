@@ -64,6 +64,19 @@ test('missing multiquery results retry only the affected names and tolerate no h
   assert.equal(result.Third.slug,'third');
 });
 
+test('newer mobile games with the same name stay out of the gallery',async()=>{
+  const list=entries.filter(e=>e.title==='슈퍼액션히어로'||e.title==='미니게임천국');
+  const review=[];
+  const result=await resolveCovers(list,async()=>[
+    {name:'g0',result:[row('minigame-party','미니게임천국',2023)]},
+    {name:'g1',result:[]},{name:'g2',result:[]},
+    {name:'g3',result:[row('super-action-hero','Super Action Hero',2020)]},
+    {name:'g4',result:[]}
+  ],(title,slugs)=>review.push([title,...slugs]));
+  assert.equal(Object.keys(result).length,0);
+  assert.deepEqual(review,[['미니게임천국','minigame-party'],['슈퍼액션히어로','super-action-hero']]);
+});
+
 test('a labelled compilation is only used for missing individual covers',async()=>{
   const list=entries.filter(e=>e.collection==='ys-i-and-ii-chronicles');
   const result=await resolveCovers(list,async path=>path==='games'

@@ -66,7 +66,7 @@ async function authenticate(id,secret){
   };
 }
 
-export async function resolveCovers(entries,api){
+export async function resolveCovers(entries,api,review){
   const covers=Object.create(null);
   function save(entry,row){
     if(row)covers[entry.title]={slug:row.slug,image:row.cover.image_id};
@@ -109,6 +109,13 @@ export async function resolveCovers(entries,api){
       covers[title]={slug:pack.slug,image:pack.cover.image_id,collection:pack.name};
     }
   }
+  // Report near matches for manual review without publishing unverified art.
+  if(review)for(const [entry,rows] of results){
+    if(covers[entry.title])continue;
+    const options=[...rows.values()].filter(r=>r.cover?.image_id&&slugPattern.test(r.slug))
+      .map(r=>r.slug).slice(0,6);
+    if(options.length)review(entry.title,options);
+  }
   return covers;
 }
 
@@ -122,7 +129,8 @@ async function run(){
   }
   if(!id||!secret)throw Error('Set both TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET in GitHub Actions.');
   const api=await authenticate(id.trim(),secret.trim());
-  const covers=await resolveCovers(entries,api);
+  const covers=await resolveCovers(entries,api,(title,options)=>
+    console.log('Review IGDB: '+title+' — '+options.join(', ')));
   const count=Object.keys(covers).length;
   if(!count)throw Error('No IGDB covers matched. Keeping the previous deployment.');
   await mkdir('.local',{recursive:true});
