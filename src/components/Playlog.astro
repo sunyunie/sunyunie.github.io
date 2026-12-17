@@ -63,7 +63,7 @@ import PlayStar from './PlayStar.astro';
  </div>
  <div id="gamePreview" hidden></div>
  <div id="gameMedia" hidden>
-  <div class="album" aria-hidden="true"></div>
+  <div class="storeWidget" hidden></div>
   <div class="sources">
    <strong class="previewTitle"></strong>
    <div class="external"></div>
@@ -81,9 +81,6 @@ import PlayStar from './PlayStar.astro';
     <h2 id="gameTitle"></h2>
     <div class="gameInfo"><PlayStar lang={lang} status="ending"/><PlayStar lang={lang} status="near"/><span></span></div>
     <p id="gameReview"></p>
-    <details class="storeWidget" hidden>
-     <summary></summary>
-    </details>
    </div>
    <div class="bar bottom">
     <button aria-label={t.prevGame}><Icon name="arrow"/></button>

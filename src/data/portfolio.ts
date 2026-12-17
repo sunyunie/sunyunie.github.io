@@ -22,8 +22,8 @@ export const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 
 const percent=z.number().min(0).max(100);
 const external=z.object({
-  art:z.enum(['cave','ribbon','window','peak','law','clock','spire','tree','road','stone','bolt','isle','blocks']),
   steam:z.number().int().positive().optional(),
+  widget:z.boolean().optional(),
   url:z.url({protocol:/^https$/}).optional(),
   wiki:z.string().optional(),
   edition:z.string().optional(),
