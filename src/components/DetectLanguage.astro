@@ -1,0 +1,20 @@
+---
+interface Props { path?:string }
+const {path}=Astro.props;
+---
+<script is:inline define:vars={{path:path??null}}>
+  {
+    const primary=(navigator.language || navigator.languages?.[0] || '').split('-')[0].toLowerCase();
+    let lang=primary==='ko'||primary==='ja'?primary:'en';
+    try {
+      const saved=localStorage.getItem('sunyunie-language');
+      if(['ko','ja','en'].includes(saved)) lang=saved;
+    } catch {}
+    if(path===null) {
+      const prefix=location.pathname.match(/^\/(ko|ja|en)\//);
+      document.documentElement.lang=prefix?.[1]||lang;
+    } else if(lang!=='ko') {
+      location.replace('/'+lang+path+location.search+location.hash);
+    }
+  }
+</script>

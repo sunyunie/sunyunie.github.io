@@ -1,4 +1,31 @@
 ---
-import Layout from '../components/Layout.astro';
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/pretendard/dynamic-subset.css';
+import '../styles/site.css';
+import {locales,ui,languages} from '../i18n/ui';
+import DetectLanguage from '../components/DetectLanguage.astro';
 ---
-<Layout title="404 · Sunyunie"><article class="wrap"><h1>구름 너머로 사라진 페이지예요.</h1><a href="/">홈으로 돌아가기</a></article></Layout>
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <DetectLanguage/>
+  <title>404 · Sunyunie</title>
+  <link rel="icon" href="/crescent.svg"/>
+ </head>
+ <body>
+  <main>
+   {locales.map(lang=><article class="wrap" lang={lang}>
+    <h1>{ui(lang).missing}</h1>
+    <a href={'/'+lang+'/'}>← {ui(lang).backHome}</a>
+   </article>)}
+  </main>
+  <footer>{locales.map(lang=><a href={'/'+lang+'/'} lang={lang}>{languages[lang]}</a>)}</footer>
+ </body>
+</html>
+<style>
+ article{display:none}
+ :global(html[lang=ko]) article[lang=ko],:global(html[lang=ja]) article[lang=ja],:global(html[lang=en]) article[lang=en]{display:block}
+ footer{gap:24px}
+ footer a{width:auto}
+</style>

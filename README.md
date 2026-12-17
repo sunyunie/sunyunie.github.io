@@ -2,7 +2,14 @@
 
 [홈페이지](https://sunyunie.github.io/) · [배포 현황](https://github.com/sunyunie/sunyunie.github.io/actions)
 
-Astro로 만드는 정적 블로그와 인터랙티브 전시입니다. 밤하늘은 CSS와 SVG, 세 작품은 WebGL 2와 GLSL로 그립니다. 글꼴은 사이트에서 직접 제공합니다.
+Astro로 만드는 정적 블로그와 포트폴리오입니다. 밤하늘은 CSS와 SVG로 그립니다.
+
+## 언어와 주소
+
+- 기본 주소와 기존 글 주소에서는 브라우저 기본 언어에 따라 한국어, 일본어, 그 외에는 영어로 열립니다. 위치를 조회하지 않습니다. 상단의 지구본에서 고른 언어는 현재 브라우저에 저장됩니다. 자동 선택으로 돌아가려면 ‘브라우저 언어’를 고릅니다.
+- 특정 언어로 공유하려면 `/ko/`, `/ja/`, `/en/` 주소를 씁니다. 언어가 명시된 링크가 저장된 설정보다 우선합니다.
+- 한국어 글은 `src/content/notes/`에 쓰고 일본어와 영어 번역은 각각 `ja/`와 `en/` 아래 같은 파일명으로 추가합니다. 한국어 원본의 날짜와 주소를 사용하고, 번역 파일이 없는 글은 한국어로 표시합니다.
+- 화면 문구는 `src/i18n/ui.ts`와 `src/i18n/client.ts`, 게임 제목과 기록의 번역은 `src/i18n/games.json`에서 관리합니다. 제목, 엔딩, 메모, 후기에 새 문구를 추가하면 그 문구를 키로 `ja`와 `en` 번역을 함께 적습니다.
 
 ## 글 쓰기
 
@@ -32,8 +39,8 @@ Codex에 자료와 함께 “이 게임을 10점 만점에 8.5점으로 등록�
 
 - **게임 기록**은 `src/data/games.json`에서 관리합니다. 제목 `title`만 있으면 패키지 게임으로 표시합니다. 온라인 서비스에는 `"category": "online"`, 짧은 웹·플래시 게임에는 `"category": "web"`을 추가합니다. `ending`에 엔딩 내용을 적으면 금색 별이 붙고, 엔딩 없이 `progress`에 70 이상의 숫자를 적으면 은색 별이 붙습니다. `progress`는 진행률 하한이며, 기종이나 미클리어 등의 메모는 `note`에 적습니다.
 - **게임 평가**는 기존 항목에 `review`로 후기를 넣고, 점수를 매긴 경우 `score`(0~10)를 추가합니다. 게임 제목 블록을 누르면 상세 창에 후기와 기록이 표시됩니다. 탭별로 순위를 매기며 동점은 같은 순위를 씁니다. 최애는 `favorite: true`로 분리하며 점수 필드를 넣으면 빌드 검사가 실패합니다.
-- **작업물**은 `src/data/projects.json`에서 관리합니다. `year`, `type`(게임 또는 툴), `title`, `description`, `links`(name과 url)를 입력합니다. 첫 링크가 표지의 이동 대상입니다. FFMPEG-NyaaGUI 표지는 [itch.io 프로필](https://sunyunie.itch.io/)의 [프로젝트 썸네일](https://img.itch.zone/aW1nLzIxODQ4NzM2LnBuZw==/315x250%23c/4V2fbH.png)을 그대로 사용합니다. 연도별로 최신순으로 묶입니다. 기존 도구의 연도는 GitHub 저장소 생성 시점을 기준으로 했습니다.
-- **그림**은 공개용 이미지 파일을 `src/drawings/`에 두고 `src/data/drawings.json`에 `file`, `title`, `year`, `alt`를 등록합니다. 확장자는 소문자 png, jpg, jpeg, webp, avif 중에서 선택합니다. 등록한 그림이 있으면 그림 탭이 먼저 열립니다.
+- **작업물**은 `src/data/projects.json`에서 관리합니다. `year`, `type`(게임 또는 툴), `title`, `description`, `links`(name과 url)를 입력합니다. 설명 번역은 `translations.ja`와 `translations.en`에 넣습니다. 첫 링크가 표지의 이동 대상입니다. FFMPEG-NyaaGUI 표지는 [itch.io 프로필](https://sunyunie.itch.io/)의 [프로젝트 썸네일](https://img.itch.zone/aW1nLzIxODQ4NzM2LnBuZw==/315x250%23c/4V2fbH.png)을 그대로 사용합니다. 연도별로 최신순으로 묶입니다. 기존 도구의 연도는 GitHub 저장소 생성 시점을 기준으로 했습니다.
+- **그림**은 공개용 이미지 파일을 `src/drawings/`에 두고 `src/data/drawings.json`에 `file`, `title`, `year`, `alt`를 등록합니다. 확장자는 소문자 png, jpg, jpeg, webp, avif 중에서 선택합니다. 등록한 그림은 Gallery에 표시됩니다.
 - **외부 링크**는 `src/data/portfolio.ts`의 profiles에서 바꿀 수 있습니다.
 
 ## 로컬 실행과 발행
@@ -43,7 +50,4 @@ Node.js 24 최신 패치 버전을 권장합니다. 처음에는 `npm ci`, 미�
 ## 장면 구성
 
 - `src/components/NightSky.astro`에서 달과 다섯 겹의 구름을 그립니다. 각 층의 `seconds`가 한 바퀴 도는 시간입니다.
-- `src/scripts/light.glsl`에 세 전시의 프래그먼트 셰이더가 있습니다.
-- `src/scripts/render.ts`가 화면 크기와 포인터 입력, 그리기 주기를 관리합니다.
-- `src/scripts/gallery.ts`가 전시 탐색과 숨은 달 조각을 관리합니다. 수집 상태는 브라우저의 로컬 저장소에만 남습니다.
 - `src/styles/site.css`에서 배치와 모션을 조정합니다.

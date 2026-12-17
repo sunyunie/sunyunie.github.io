@@ -1,0 +1,24 @@
+---
+import {render} from 'astro:content';
+import Layout from '../../../components/Layout.astro';
+import {routes,ui} from '../../../i18n/ui';
+import {notesFor} from '../../../i18n/notes';
+export async function getStaticPaths(){
+ const paths=await Promise.all(routes.map(async prefix=>{
+   const lang=prefix??'ko';
+   return (await notesFor(lang)).map(note=>({params:{lang:prefix,id:note.id},props:{lang,...note}}));
+ }));
+ return paths.flat();
+}
+const {entry,lang,language,id,date}=Astro.props;
+const {Content}=await render(entry);
+const {title,description,tag}=entry.data;
+---
+<Layout lang={lang} path={'/notes/'+id+'/'} title={title+' · Sunyunie'} description={description}>
+ <article class="wrap" lang={language}>
+   <a href={'/'+lang+'/#notes'} lang={lang}>← {ui(lang).backNotes}</a>
+   <h1>{title}</h1>
+   <small><time datetime={date.toISOString().slice(0,10)}>{date.toISOString().slice(0,10).replaceAll('-','.')}</time>　·　{tag}</small>
+   <Content/>
+ </article>
+</Layout>

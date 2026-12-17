@@ -1,23 +1,27 @@
 ---
+import {ui,type Lang} from '../i18n/ui';
+interface Props {lang:Lang}
+const {lang}=Astro.props;
+const t=ui(lang);
 import {projects,years} from '../data/portfolio';
 import Cover from './Cover.astro';
 import Icon from './Icon.astro';
 ---
 <section id="projects" class="shelf">
  <div class="wrap">
-  <h2>Projects</h2>
+  <h2>{t.projects}</h2>
   {years.map(year=><div class="year">
    <h3>{year}</h3>
    <div class="duo">
    {projects.filter(project=>project.year===year).map(project=>
     <div class="project">
-      <a href={project.links[0].url} target="_blank" rel="noopener" aria-label={project.title+' 열기'}>
+      <a href={project.links[0].url} target="_blank" rel="noopener" aria-label={t.open.replace('{name}',project.title)}>
         {project.thumbnail
           ? <img class="thumbnail" src={project.thumbnail} width="315" height="250" alt=""/>
           : <Cover art={project.art}/>}
       </a>
-      <div class="label"><h4>{project.title}</h4><small>{project.type}</small></div>
-      <p>{project.description}</p>
+      <div class="label"><h4>{project.title}</h4><small>{project.type==='툴'?t.tool:t.game}</small></div>
+      <p>{lang==='ko'?project.description:project.translations[lang]}</p>
       <div class="outbound">{project.links.map(link=>
         <a href={link.url} target="_blank" rel="noopener">{link.name}<Icon name="open" size={16}/></a>)}
       </div>

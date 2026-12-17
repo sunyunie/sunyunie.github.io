@@ -1,0 +1,53 @@
+---
+import Projects from '../components/Projects.astro';
+import Playlog from '../components/Playlog.astro';
+import Drawings from '../components/Drawings.astro';
+import {profiles} from '../data/portfolio';
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import NightSky from '../components/NightSky.astro';
+import {routes,ui,type Lang} from '../i18n/ui';
+import {notesFor} from '../i18n/notes';
+export function getStaticPaths(){
+ return routes.map(lang=>({params:{lang},props:{lang:lang??'ko'}}));
+}
+const {lang}:{lang:Lang}=Astro.props;
+const t=ui(lang);
+const notes=await notesFor(lang);
+---
+<Layout lang={lang}>
+ <section class="hero" aria-labelledby="intro">
+  <NightSky/>
+  <div class="wrap intro">
+    <h1 id="intro">{t.title}</h1>
+    <p>{t.intro}</p>
+    <div class="outbound profiles">
+      {profiles.map(([name,url])=><a href={url} rel="noopener" target="_blank">{name}<Icon name="open" size={15}/></a>)}
+    </div>
+  </div>
+  <a class="cta" href="#projects" aria-label={t.seeProjects}><Icon name="down" size={30}/></a>
+ </section>
+ <Projects lang={lang}/>
+ <Playlog lang={lang}/>
+ <section id="showcase">
+  <div class="wrap">
+   <h2>Gallery</h2>
+   <Drawings lang={lang}/>
+  </div>
+ </section>
+ <section id="notes">
+ <div class="wrap">
+  <h2>{t.notes}</h2>
+  {notes.map(({id,entry:{data},language,date})=><a class="entry" lang={language} href={'/'+lang+'/notes/'+id+'/'}>
+   <time>{date.toISOString().slice(0,10).replaceAll('-','.')}</time>
+   <strong>{data.title}</strong><small>{data.tag}</small><Icon name="arrow"/>
+  </a>)}
+ </div>
+ </section>
+ <section id="about">
+  <div class="wrap">
+  <h2>{t.about}</h2>
+  <p>{t.aboutText}</p>
+  </div>
+ </section>
+</Layout>

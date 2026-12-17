@@ -1,3 +1,4 @@
+import {messages} from '../i18n/client';
 import {blockMotion} from './blockMotion';
 
 const tabs = document.querySelector<HTMLElement>('.gameTabs')!;
@@ -10,7 +11,7 @@ const games = [...panel.querySelectorAll<HTMLButtonElement>('[data-game]')];
 const empty = panel.querySelector<HTMLElement>('.noGames')!;
 const count = panel.querySelector<HTMLElement>('.gameCount')!;
 const topLink = panel.querySelector<HTMLElement>('.gameTop')!;
-const normalize = (value:string)=>value.toLowerCase().replace(/[\s\p{P}]/gu,'');
+const normalize = (value:string)=>value.normalize('NFKC').toLowerCase().replaceAll('é','e').replace(/[\s\p{P}]/gu,'');
 const motion=blockMotion(games);
 let categoryGames = games;
 let visible = games;
@@ -20,13 +21,13 @@ function update(enter=false) {
   motion.finish();
   const query=normalize(search.value);
   visible=categoryGames.filter(game=>
-    (status==='all'||game.dataset.status===status) && normalize(game.dataset.game!).includes(query)
+    (status==='all'||game.dataset.status===status) && (normalize(game.dataset.game!).includes(query) || normalize(game.dataset.aliases??'').includes(query))
   );
   const matches=new Set(visible);
   for(const game of games) game.hidden=!matches.has(game);
   if(!enter) motion.reveal(visible);
   empty.hidden=visible.length>0;
-  count.textContent=visible.length+'개 게임';
+  count.textContent=messages.count(visible.length);
   topLink.hidden=visible.length<20;
   filters.querySelectorAll('button').forEach(button=>{
     button.setAttribute('aria-pressed',String(button.dataset.filter===status));
@@ -91,14 +92,14 @@ function show(index:number) {
   const game=visible[current];
   const data=game.dataset;
   const label=buttons.find(button=>button.dataset.category===data.category)!.dataset.label;
-  kind.textContent=[label,game.classList.contains('favorite')?'최애':data.rating].filter(Boolean).join(' · ');
+  kind.textContent=[label,game.classList.contains('favorite')?messages.favorite:data.rating].filter(Boolean).join(' · ');
   title.textContent=data.game!;
   info.hidden=!data.info;
   const [gold,silver]=info.querySelectorAll('svg');
   gold.style.display=data.status==='ending'?'':'none';
   silver.style.display=data.status==='near'?'':'none';
   info.querySelector('span')!.textContent=data.info??'';
-  review.textContent=data.review||'아직 작성한 후기가 없어요.';
+  review.textContent=data.review||messages.unwritten;
   review.classList.toggle('unwritten',!data.review);
   bottom.hidden=visible.length===1;
   bottom.querySelector('span')!.textContent=(current+1)+' / '+visible.length;

@@ -4,30 +4,73 @@ import '@fontsource-variable/pretendard/dynamic-subset.css';
 import '../styles/site.css';
 import '../styles/portfolio.css';
 import Icon from './Icon.astro';
-const {title='사심이 담길 개인 웹페이지',description='게임과 툴, 그림과 플레이 기록을 모아 둔 개인 웹페이지입니다.'}=Astro.props;
+import {languages,locales,ui,type Lang} from '../i18n/ui';
+import DetectLanguage from './DetectLanguage.astro';
+interface Props { lang:Lang; title?:string; description?:string; path?:string }
+const {lang,path='/'}=Astro.props;
+const t=ui(lang);
+const {title=t.title,description=t.description}=Astro.props;
+const home='/'+lang+'/';
+const sections={home:t.home,projects:t.projects,games:t.games,showcase:t.gallery,notes:t.notes,about:t.about};
+const url=(prefix:string)=>new URL(prefix+path,Astro.site);
 ---
 <!doctype html>
-<html lang="ko">
+<html lang={lang}>
 <head>
  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+ {!Astro.params.lang && <DetectLanguage path={path}/>}
  <title>{title}</title><meta name="description" content={description}/>
- <link rel="canonical" href={Astro.url}/><link rel="icon" href="/crescent.svg"/>
+ <link rel="canonical" href={url('/'+lang)}/>
+ {locales.map(code=><link rel="alternate" hreflang={code} href={url('/'+code)}/>)}
+ <link rel="alternate" hreflang="x-default" href={url('')}/>
+ <link rel="icon" href="/crescent.svg"/>
  <meta name="theme-color" content="#101a49"/>
 </head>
 <body id="home">
  <header class="wrap">
-   <a class="logo" href="/" aria-label="홈으로"><Icon name="moon" size={34}/></a>
-   <nav id="nav" aria-label="주 메뉴">
-     <a href="/#home">홈</a><a href="/#projects">작업물</a><a href="/#games">게임 기록</a><a href="/#showcase">갤러리</a><a href="/#notes">기록</a><a href="/#about">소개</a>
+   <a class="logo" href={home} aria-label={t.backHome}><Icon name="moon" size={34}/></a>
+   <nav id="nav" aria-label={t.nav}>
+     {Object.entries(sections).map(([id,label])=><a href={(path==='/'?'':home)+'#'+id}>{label}</a>)}
    </nav>
    <div class="actions">
-    <button class="motion" aria-label="애니메이션 일시 정지" title="애니메이션 일시 정지"><Icon name="pause" size={18}/><Icon name="play" size={18}/></button>
-    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="메뉴"><Icon name="menu"/></button>
+    <label class="language" title={t.language}>
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>
+     </svg>
+     <span aria-hidden="true">{lang.toUpperCase()}</span>
+     <select aria-label={t.language} data-path={path}>
+       {locales.map(code=><option value={code} lang={code} selected={code===lang}>{languages[code]}</option>)}
+       <option value="auto">{t.auto}</option>
+     </select>
+    </label>
+    <button class="motion" data-play={t.play} data-pause={t.pause} aria-label={t.pause} title={t.pause}><Icon name="pause" size={18}/><Icon name="play" size={18}/></button>
+    <button id="menu" aria-expanded="false" aria-controls="nav" aria-label={t.menu}><Icon name="menu"/></button>
    </div>
  </header>
  <main><slot/></main>
- <footer class="wrap"><a href="#home" aria-label="맨 위로"><Icon name="up" size={18}/></a></footer>
+ <footer class="wrap"><a href="#home" aria-label={t.top}><Icon name="up" size={18}/></a></footer>
  <script>
+  const motion=document.querySelector<HTMLButtonElement>('.motion')!;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function setPaused(paused:boolean){
+    document.body.classList.toggle('still',paused);
+    motion.title=paused?motion.dataset.play!:motion.dataset.pause!;
+    motion.setAttribute('aria-label',motion.title);
+  }
+  setPaused(reduced.matches);
+  motion.onclick=()=>setPaused(!document.body.classList.contains('still'));
+  reduced.addEventListener('change',()=>setPaused(reduced.matches));
+
+  const select=document.querySelector<HTMLSelectElement>('.language select')!;
+  select.addEventListener('change',()=>{
+    const code=select.value;
+    try {
+      if(code==='auto') localStorage.removeItem('sunyunie-language');
+      else localStorage.setItem('sunyunie-language',code);
+    } catch {}
+    select.value=document.documentElement.lang;
+    location.assign((code==='auto'?'':'/'+code)+select.dataset.path!+location.search+location.hash);
+  });
   const but=document.querySelector('#menu')!;
   const nav=document.querySelector('nav')!;
   const toggle=(open:boolean)=>{but.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open)};
@@ -36,8 +79,8 @@ const {title='사심이 담길 개인 웹페이지',description='게임과 툴, 
   document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
   const links=[...nav.querySelectorAll('a')];
   const active=()=>{
-    let id=location.pathname.startsWith('/notes/')?'notes':'';
-    if(location.pathname==='/'){
+    let id='notes';
+    if(document.querySelector('.hero')){
       id='home';
       for(const item of links){
         if(document.querySelector(item.hash)!.getBoundingClientRect().top<=innerHeight*.4)id=item.hash.slice(1);

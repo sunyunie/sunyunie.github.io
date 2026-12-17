@@ -1,4 +1,8 @@
 ---
+import {ui,type Lang} from '../i18n/ui';
+interface Props {lang:Lang}
+const {lang}=Astro.props;
+const t=ui(lang);
 import { Image, getImage } from 'astro:assets';
 import {z} from 'astro/zod';
 import list from '../data/drawings.json';
@@ -14,12 +18,8 @@ const art=await Promise.all(drawings.sort((a,b)=>b.year-a.year).map(async drawin
  return {...drawing,src,large:large.src};
 }));
 ---
-<div class="galleryNav" role="group" aria-label="갤러리 종류">
- <button aria-controls="drawings" aria-pressed={!!art.length}>그림</button>
- <button aria-controls="interactive" aria-pressed={!art.length}>인터랙티브</button>
-</div>
-<div id="drawings" hidden={!art.length}>
- {art.length===0 ? <p class="empty">아직 공개한 그림이 없어요.</p>:
+<div id="drawings">
+ {art.length===0 ? <p class="empty">{t.noArt}</p>:
  <div class="grid">
  {art.map(a=><button class="drawing" data-src={a.large}>
    <Image src={a.src} alt={a.alt} width={Math.min(850,a.src.width)} format="webp" loading="lazy"/>
@@ -28,30 +28,16 @@ const art=await Promise.all(drawings.sort((a,b)=>b.year-a.year).map(async drawin
  </div>}
 </div>
 <dialog id="viewer" aria-labelledby="artTitle">
- <div class="bar"><h2 id="artTitle"></h2><button aria-label="닫기" autofocus><Icon name="close"/></button></div>
+ <div class="bar"><h2 id="artTitle"></h2><button aria-label={t.close} autofocus><Icon name="close"/></button></div>
  <div class="picture"><img alt=""/></div>
  <div class="bar bottom">
-  <button aria-label="이전 그림"><Icon name="arrow"/></button><span aria-live="polite"></span>
-  <button aria-label="다음 그림"><Icon name="arrow"/></button>
+  <button aria-label={t.prevDrawing}><Icon name="arrow"/></button><span aria-live="polite"></span>
+  <button aria-label={t.nextDrawing}><Icon name="arrow"/></button>
  </div>
 </dialog>
 <script>
  const viewer=document.querySelector<HTMLDialogElement>('#viewer')!;
  const cards=[...document.querySelectorAll<HTMLButtonElement>('.drawing')];
- const tabs=[...document.querySelectorAll<HTMLButtonElement>('.galleryNav button')];
- function select(active:HTMLButtonElement) {
-   for(const tab of tabs){
-     tab.setAttribute('aria-pressed',String(tab===active));
-     document.getElementById(tab.getAttribute('aria-controls')!)!.hidden=tab!==active;
-   }
- }
- for(const tab of tabs)tab.onclick=()=>select(tab);
- const showInteractive=()=>{
-   if(location.hash==='#interactive')select(tabs[1]);
-   if(location.hash==='#drawings')select(tabs[0]);
- };
- showInteractive();
- window.addEventListener('hashchange',showInteractive);
  let i=0;
  const [close,prev,next]=viewer.querySelectorAll('button');
  prev.hidden=next.hidden=cards.length<2;

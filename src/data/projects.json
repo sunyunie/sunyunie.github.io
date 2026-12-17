@@ -2,6 +2,10 @@
   {
     "year": 2025, "type": "툴", "title": "FFMPEG-NyaaGUI",
     "description": "이미지 시퀀스를 영상으로 만들고 변환 설정을 저장할 수 있는 Unity 기반 FFmpeg 도구입니다.",
+    "translations": {
+      "ja": "連番画像を動画に変換し、変換設定をプリセットとして保存できる、Unity 製の FFmpeg ツールです。",
+      "en": "A Unity-based FFmpeg tool that turns image sequences into videos and saves your conversion settings as presets."
+    },
     "thumbnail": "/projects/ffmpeg-nyaagui.png",
     "links": [
       {"name":"itch.io","url":"https://sunyunie.itch.io/ffmpeg-nyaagui"},
