@@ -7,7 +7,6 @@ import drawings from '../data/drawings.json';
 import Layout from '../components/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Art from '../components/Art.astro';
-import Wordmark from '../components/Wordmark.astro';
 import NightSky from '../components/NightSky.astro';
 import {getCollection} from 'astro:content';
 const notes=(await getCollection('notes')).sort((a,b)=>b.data.date.getTime()-a.data.date.getTime());
@@ -21,8 +20,8 @@ const works=[
  <section class="hero" aria-labelledby="intro">
   <NightSky/>
   <div class="wrap intro">
-    <h1 id="intro" aria-label="Sunyunie"><Wordmark/></h1>
-    <p>게임과 툴을 만들고 그림을 그리는 Sunyunie입니다.</p>
+    <h1 id="intro">사심이 담길 개인 웹페이지</h1>
+    <p>게임과 툴을 만들고 그림을 그립니다.</p>
     <div class="outbound profiles">
       {profiles.map(([name,url])=><a href={url} rel="noopener" target="_blank">{name}<Icon name="open" size={15}/></a>)}
     </div>
@@ -63,8 +62,7 @@ const works=[
  <section id="about">
   <div class="wrap">
   <h2>About</h2>
-  <p>가장 좋아하는 게임은 <strong>Cave Story</strong>와 <strong>Rabi-Ribi</strong>예요.<br/>
-  구름 너머로 이어지는 길과 우연히 발견한 비밀 방처럼, 이곳에도 작은 놀라움을 숨겨 두었습니다.</p>
+  <p>안녕하세요. 어떻게든 아둥바둥 해보려고요</p>
   </div>
  </section>
  <dialog id="exhibit" aria-labelledby="title">

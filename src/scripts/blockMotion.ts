@@ -21,18 +21,17 @@ export function blockMotion(buttons:HTMLButtonElement[]) {
       settle(target);
       if(paused() || target.matches(':focus')) return;
       const face=target.querySelector<HTMLElement>('.blockFace')!;
-      const card=target.classList.contains('favorite');
-      const drop=card?58:Math.min(120,boundingClientRect.height*1.8);
-      const tilt=(i%2?1:-1)*(card?1:2.5);
+      const drop=Math.min(120,boundingClientRect.height*1.8);
+      const tilt=i%2?2.5:-2.5;
       const animation=face.animate([
         {translate:`0 -${drop}px`,rotate:tilt+'deg',scale:'0',easing:'ease-out'},
         {offset:.17,translate:`0 -${drop*.92}px`,rotate:tilt+'deg',scale:'.96',easing:'cubic-bezier(.45,0,.8,.5)'},
         {offset:.55,translate:'0 0',rotate:'0deg',scale:'1',easing:'ease-out'},
-        {offset:.61,translate:'0 0',scale:card?'1 .98':'1.02 .89',easing:'ease-out'},
-        {offset:.77,translate:card?'0 -4px':'0 -8px',scale:'1 1.01',easing:'ease-in'},
+        {offset:.61,translate:'0 0',scale:'1.02 .89',easing:'ease-out'},
+        {offset:.77,translate:'0 -8px',scale:'1 1.01',easing:'ease-in'},
         {offset:.92,translate:'0 0',scale:'1 .98'},
         {translate:'0 0',scale:'1'}
-      ],{duration:card?510:460,delay:i*interval,fill:'backwards'});
+      ],{duration:460,delay:i*interval,fill:'backwards'});
       playing.set(target,animation);
       animation.onfinish=()=>playing.delete(target);
     });

@@ -12,7 +12,7 @@ h1,h2,p{margin:0}
 svg{display:block}
 .wrap{width:min(84%,1220px);margin-inline:auto}
 header,nav,.actions,.name,.entry,footer,.bar,#count{display:flex;align-items:center}
-header,footer,.name{justify-content:space-between}
+header,.name{justify-content:space-between}
 #about{background:var(--night)}
 .hero{background:var(--ice)}
 header{height:92px;position:relative;z-index:3;background:var(--night)}
@@ -29,8 +29,10 @@ nav a:hover,.actions a:hover,footer a:hover{transform:translateY(-3px)}
 .still .motion svg+svg{display:block}
 .hero{position:relative;isolation:isolate;overflow:hidden;height:clamp(605px,49vw,960px);margin-top:-92px}
 .intro{position:relative;top:32%;transform:translateY(-50%)}
-.intro h1{width:62%}
-.intro h1 svg{width:100%;overflow:visible}
+.intro h1{font-size:min(5.1vw,76px);font-weight:880;letter-spacing:-.045em;word-spacing:.08em;line-height:1.2;transform-origin:left center}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .intro h1{animation:pop .46s var(--spring)}
+}
 .intro p{font-size:clamp(18px,1.52vw,26px);margin-top:21px;font-weight:620;letter-spacing:-.035em}
 .cta{position:absolute;bottom:0;left:calc(50% - 22px);color:var(--night)}
 .cta svg{stroke-width:3}
@@ -67,14 +69,14 @@ canvas,.fallback{pointer-events:none}
 .entry strong{font-size:21px;font-weight:770;flex:1;text-align:left;transition:transform .25s var(--spring)}
 time,small{font-size:16px;font-variant-numeric:tabular-nums}
 #about p,article p,article li{font-size:19px;line-height:1.9}
-#about strong{font-weight:700;color:var(--accent)}
-footer{padding:22px 0;font-size:15px}
+#about p{text-wrap:balance}
+footer{justify-content:center;padding:22px 0}
 html:has(dialog[open]){overflow:hidden}
 dialog{width:min(1120px,94vw);max-width:none;max-height:96dvh;padding:0;border:none;border-radius:16px;overflow:auto;background:var(--cream);color:var(--night)}
 dialog[open]{animation:pop .32s var(--spring)}
 dialog::backdrop{background:var(--night)}
 @keyframes pop{from{transform:translateY(20px) scale(.96)}to{transform:none}}
-.still dialog[open],.still .intro svg>*{animation:none}
+.still dialog[open]{animation:none}
 .bar{gap:18px;padding:12px 24px}
 .bar h2{font-size:26px;margin:0 auto 0 0}
 .bar button{flex-shrink:0}
@@ -109,7 +111,7 @@ article p,article li{overflow-wrap:anywhere}
  #menu{display:grid}.actions{gap:0}
  nav{display:none;left:auto;right:0;top:62px;transform:none;background:var(--cream);color:var(--night);padding:14px 32px;border-radius:12px}
  nav.open{display:grid;gap:0;min-width:160px}nav a[aria-current],nav a:hover{color:#3057ba}
- .intro{text-align:center;top:25%}.intro h1{width:100%}.intro p{font-size:16px;margin-top:16px}
+ .intro{text-align:center;top:25%}.intro h1{font-size:7.65vw;transform-origin:center}.intro p{font-size:16px;margin-top:16px}
  .cta{bottom:-2px}
  .grid{grid-template-columns:1fr;gap:32px}.frame{aspect-ratio:1.55}
  .name{padding-top:9px;font-size:21px}

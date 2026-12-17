@@ -1,6 +1,5 @@
 ---
 import {categories,playlog} from '../data/portfolio';
-import Cover from './Cover.astro';
 import Icon from './Icon.astro';
 import PlayStar from './PlayStar.astro';
 ---
@@ -29,19 +28,14 @@ import PlayStar from './PlayStar.astro';
    </div>
    <div class="gameList">
     {playlog.map(game=>
-     <button class={game.kind==='favorite'?'favorite':'gameBlock'} aria-haspopup="dialog" data-game={game.title}
+     <button class:list={['gameBlock',{favorite:game.kind==='favorite'}]} aria-haspopup="dialog" data-game={game.title}
        data-category={game.category} data-status={game.status} data-info={game.info || undefined}
        data-review={game.review}
        data-rating={game.kind==='rated' ? game.rank+'위 · '+game.score+' / 10' : undefined}>
        <span class="blockFace">
-       {game.kind==='favorite' ? <>
-         <Cover art={game.art}/>
-         <span class="label"><PlayStar status={game.status}/><span>{game.title}</span><small>최애</small><Icon name="open" size={19}/></span>
-       </> : <>
          {game.kind==='rated' && <b>{game.rank}위</b>}
          <PlayStar status={game.status}/>
          <span>{game.title}</span>
-       </>}
        </span>
      </button>)}
    </div>

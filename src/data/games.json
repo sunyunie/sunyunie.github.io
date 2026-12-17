@@ -1,6 +1,6 @@
 [
-  {"title": "Cave Story", "favorite": true, "art": "cave", "ending": "노말 엔딩 · 진엔딩 미클리어"},
-  {"title": "Rabi-Ribi", "favorite": true, "art": "ribbon", "ending": "노말 난이도 · 진엔딩"},
+  {"title": "Cave Story", "favorite": true, "ending": "노말 엔딩 · 진엔딩 미클리어"},
+  {"title": "Rabi-Ribi", "favorite": true, "ending": "노말 난이도 · 진엔딩"},
   {"title": "미사이드", "ending": "기본 엔딩"},
   {"title": "미나 더 할로어", "ending": "기본 엔딩 · 난이도 보정 없음"},
   {"title": "역전재판 1", "ending": "클리어"},

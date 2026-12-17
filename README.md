@@ -11,7 +11,7 @@ Astro로 만드는 정적 블로그와 인터랙티브 전시입니다. 밤하�
 - “오늘 작업한 메모를 개발 일지 초안으로 저장해 줘.”
 - “지난 초안의 두 번째 문단을 다듬고 미리 보여 줘.”
 - “확인한 초안을 오늘 날짜로 발행해 줘.”
-- “세 풍경에 숨겨 둔 달 조각에서 오타를 고쳐서 바로 반영해 줘.”
+- “‘개인 웹페이지 개설’ 글에 본문을 추가해서 바로 반영해 줘.”
 
 초안은 이 PC의 `drafts/`에 보관합니다. 다른 기기와 자동 동기화되지 않습니다. 공개할 때는 `src/content/notes/`에 Markdown 파일을 넣습니다. 파일 이름이 주소가 됩니다. 예를 들어 `first-light.md`는 `/notes/first-light/`로 연결됩니다.
 
@@ -32,7 +32,7 @@ Codex에 자료와 함께 “이 게임을 10점 만점에 8.5점으로 등록�
 
 - **게임 기록**은 `src/data/games.json`에서 관리합니다. 제목 `title`만 있으면 패키지 게임으로 표시합니다. 온라인 서비스에는 `"category": "online"`, 짧은 웹·플래시 게임에는 `"category": "web"`을 추가합니다. `ending`에 엔딩 내용을 적으면 금색 별이 붙고, 엔딩 없이 `progress`에 70 이상의 숫자를 적으면 은색 별이 붙습니다. `progress`는 진행률 하한이며, 기종이나 미클리어 등의 메모는 `note`에 적습니다.
 - **게임 평가**는 기존 항목에 `review`로 후기를 넣고, 점수를 매긴 경우 `score`(0~10)를 추가합니다. 게임 제목 블록을 누르면 상세 창에 후기와 기록이 표시됩니다. 탭별로 순위를 매기며 동점은 같은 순위를 씁니다. 최애는 `favorite: true`로 분리하며 점수 필드를 넣으면 빌드 검사가 실패합니다.
-- **작업물**은 `src/data/projects.json`에서 관리합니다. `year`, `type`(게임 또는 툴), `title`, `description`, `links`(name과 url)를 입력합니다. 첫 링크가 표지의 이동 대상입니다. 연도별로 최신순으로 묶입니다. 기존 도구의 연도는 GitHub 저장소 생성 시점을 기준으로 했습니다.
+- **작업물**은 `src/data/projects.json`에서 관리합니다. `year`, `type`(게임 또는 툴), `title`, `description`, `links`(name과 url)를 입력합니다. 첫 링크가 표지의 이동 대상입니다. FFMPEG-NyaaGUI 표지는 [itch.io 프로필](https://sunyunie.itch.io/)의 [프로젝트 썸네일](https://img.itch.zone/aW1nLzIxODQ4NzM2LnBuZw==/315x250%23c/4V2fbH.png)을 그대로 사용합니다. 연도별로 최신순으로 묶입니다. 기존 도구의 연도는 GitHub 저장소 생성 시점을 기준으로 했습니다.
 - **그림**은 공개용 이미지 파일을 `src/drawings/`에 두고 `src/data/drawings.json`에 `file`, `title`, `year`, `alt`를 등록합니다. 확장자는 소문자 png, jpg, jpeg, webp, avif 중에서 선택합니다. 등록한 그림이 있으면 그림 탭이 먼저 열립니다.
 - **외부 링크**는 `src/data/portfolio.ts`의 profiles에서 바꿀 수 있습니다.
 

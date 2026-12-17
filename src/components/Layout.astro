@@ -3,9 +3,8 @@ import '@fontsource-variable/outfit';
 import '@fontsource-variable/pretendard/dynamic-subset.css';
 import '../styles/site.css';
 import '../styles/portfolio.css';
-import Secret from './Secret.astro';
 import Icon from './Icon.astro';
-const {title='Sunyunie',description='게임과 코드, 그리고 작은 발견들을 기록하는 Sunyunie의 개인 공간.'}=Astro.props;
+const {title='사심이 담길 개인 웹페이지',description='게임과 툴, 그림과 플레이 기록을 모아 둔 개인 웹페이지입니다.'}=Astro.props;
 ---
 <!doctype html>
 <html lang="ko">
@@ -17,7 +16,7 @@ const {title='Sunyunie',description='게임과 코드, 그리고 작은 발견�
 </head>
 <body id="home">
  <header class="wrap">
-   <a class="logo" href="/" aria-label="Sunyunie 홈"><Icon name="moon" size={34}/></a>
+   <a class="logo" href="/" aria-label="홈으로"><Icon name="moon" size={34}/></a>
    <nav id="nav" aria-label="주 메뉴">
      <a href="/#home">홈</a><a href="/#projects">작업물</a><a href="/#games">게임 기록</a><a href="/#showcase">갤러리</a><a href="/#notes">기록</a><a href="/#about">소개</a>
    </nav>
@@ -27,7 +26,7 @@ const {title='Sunyunie',description='게임과 코드, 그리고 작은 발견�
    </div>
  </header>
  <main><slot/></main>
- <footer class="wrap"><span>© {new Date().getFullYear()} Sunyunie</span><Secret/><a href="#home" aria-label="맨 위로"><Icon name="up" size={18}/></a></footer>
+ <footer class="wrap"><a href="#home" aria-label="맨 위로"><Icon name="up" size={18}/></a></footer>
  <script>
   const but=document.querySelector('#menu')!;
   const nav=document.querySelector('nav')!;

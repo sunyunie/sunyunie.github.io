@@ -16,9 +16,16 @@
 .project .outbound{margin-top:auto}
 .project>a{display:block}
 .project>a:active{transform:scale(.98)}
+.thumbnail{display:block;width:100%;max-width:315px;height:auto;border-radius:14px;margin:auto}
+@media(min-width:681px){
+ .project:only-child{grid-column:1/-1;display:grid;grid-template-columns:min(44%,315px) minmax(0,1fr);column-gap:clamp(24px,4vw,62px);align-content:center;width:min(100%,910px);margin:auto}
+ .project:only-child>a{grid-row:1/4;align-self:center}
+ .project:only-child .label{margin-top:0}
+ .project:only-child .outbound{margin-top:12px}
+}
 .cover{border-radius:16px}
 .label{display:flex;align-items:center;gap:14px;font-size:clamp(23px,2vw,34px);font-weight:800;letter-spacing:-.03em;margin-top:14px;line-height:1.25}
-.label h4,.label span{font:inherit;margin:0 auto 0 0;overflow-wrap:anywhere}
+.label h4{font:inherit;margin:0 auto 0 0;overflow-wrap:anywhere}
 .label small{font-size:14px;letter-spacing:0;display:inline-block;border:2px solid var(--night);border-radius:20px;padding:3px 12px;white-space:nowrap}
 .project p{font-size:17px;line-height:1.7;margin:12px 0 4px}
 .gameTabs,.gameTabs button,.gameTools,.statusFilters,.statusFilters button,.gameSearch,.gameInfo{display:flex;align-items:center}
@@ -48,15 +55,8 @@
 .gameBlock .blockFace{display:flex;align-items:center;justify-content:center;gap:7px;min-height:54px;padding:9px 18px}
 .gameBlock:is([data-status=ending],[data-status=near]) .blockFace{background:var(--ice)}
 .gameBlock b{white-space:nowrap;color:#3057ba}
-.gameList .favorite{flex:0 0 calc((100% - var(--gap))/2);margin-bottom:18px}
-.favorite .blockFace{overflow:hidden}
-.favorite .cover{border-radius:0}
-.gameList:has(.favorite:not([hidden])):not(:has(.favorite:not([hidden]) ~ .favorite:not([hidden]))) .favorite{margin-right:calc(50% + var(--gap)/2)}
-.favorite .label{padding:14px 18px;margin:0}
-.favorite .label small{background:var(--accent);border-color:var(--accent)}
 .gameList button:focus-visible{outline-color:var(--corn);outline-offset:7px}
 .gameList button:focus-visible .blockFace{background:var(--night);color:var(--cream)}
-.gameList button small{color:var(--night)}
 @media(hover:hover){
  .gameList button:hover .blockFace{background:var(--night);color:var(--cream)}
  .gameList button:hover b{color:var(--ice)}
@@ -70,14 +70,12 @@
  }
  body:not(.still) .waiting .blockFace{scale:0}
  body:not(.still) .blockFace{transition:transform .32s var(--spring),box-shadow .32s var(--spring),background-color .15s,color .15s}
- body:not(.still) .blockFace .playStar,body:not(.still) .favorite .label svg:last-child{transition:transform .34s var(--spring)}
+ body:not(.still) .blockFace .playStar{transition:transform .34s var(--spring)}
  @media(hover:hover){
   body:not(.still) .gameList button:hover .blockFace{transform:translateY(-4px);box-shadow:0 7px var(--night)}
   body:not(.still) .gameList button:hover .playStar{transform:rotate(-14deg) scale(1.16)}
-  body:not(.still) .favorite:hover .label svg:last-child{transform:translate(2px,-2px)}
  }
  body:not(.still) .gameList button:active .blockFace{transform:translateY(3px) scale(.985,.95);box-shadow:0 0 var(--night);transition-duration:55ms;transition-timing-function:ease-out}
- body:not(.still) .gameList .favorite:active .blockFace{transform:translateY(3px) scale(.99,.985)}
  body:not(.still) .gameList button:active .playStar{transform:scale(.9);transition-duration:60ms}
 }
 .gameTop{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:720;padding:12px;margin-top:26px}
@@ -105,21 +103,6 @@
 .picture img{max-height:68svh;max-width:100%;object-fit:contain}
 #viewer .bottom button:first-child{transform:rotate(180deg)}
 #viewer .bottom:has(button[hidden]){justify-content:center}
-#slice{width:44px;height:44px;display:grid;place-items:center;transform:rotate(15deg)}
-#slice:hover,#slice:focus-visible{transform:translateY(-6px) rotate(-12deg)}
-footer{position:relative}
-#slice{position:absolute;left:calc(50% - 22px)}
-#secret{width:min(430px,92vw)}
-#secret .bar{padding:16px 22px 0}
-.tmi{text-align:center;padding:0 20px 34px}
-.tmi svg{margin:8px auto 20px;width:162px}
-.tmi p{margin-bottom:5px}
-.swatch{display:inline-flex;align-items:center;gap:9px;margin-top:14px;font-weight:720}
-.swatch:before{content:"";border-radius:50%;background:var(--corn);width:25px;height:25px}
-@media(prefers-reduced-motion:no-preference){
- body:not(.still) #secret[open] .lastPiece{animation:share 1.8s ease-in-out infinite alternate}
- @keyframes share{to{transform:translate(-21px,2px)}}
-}
 @media(max-width:950px){
  .duo{gap:22px}
  .gameTabs button{padding:10px 12px;gap:6px;font-size:15px}
@@ -149,15 +132,9 @@ footer{position:relative}
  .gameBlock{font-size:15px}
  .gameBlock .blockFace{padding:9px 11px;gap:5px;min-height:45px}
  .gameList .playStar{width:18px;height:18px}
- .gameList .favorite{margin-bottom:9px}
- .favorite .label{padding:10px 6px;gap:4px;font-size:clamp(15px,4vw,20px);justify-content:center}
- .favorite .label span{margin:0}
- .favorite .label small{position:absolute;top:6px;right:6px;padding:0 5px;font-size:11px}
- .favorite .label svg:last-child{display:none}
  .gameBody{padding:22px}
  #gameDetail .bar{padding:6px 12px 6px 22px}
  .gameInfo{font-size:15px}
- .tmi p{font-size:15px}
  .gameTabs button{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px;line-height:1.35;letter-spacing:-.04em;font-size:clamp(12px,3.65vw,15px)}
  .gameTabs span{font-variant-numeric:tabular-nums}
 }

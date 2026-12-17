@@ -11,7 +11,11 @@ import Icon from './Icon.astro';
    <div class="duo">
    {projects.filter(project=>project.year===year).map(project=>
     <div class="project">
-      <a href={project.links[0].url} target="_blank" rel="noopener" aria-label={project.title+' 열기'}><Cover art={project.art}/></a>
+      <a href={project.links[0].url} target="_blank" rel="noopener" aria-label={project.title+' 열기'}>
+        {project.thumbnail
+          ? <img class="thumbnail" src={project.thumbnail} width="315" height="250" alt=""/>
+          : <Cover art={project.art}/>}
+      </a>
       <div class="label"><h4>{project.title}</h4><small>{project.type}</small></div>
       <p>{project.description}</p>
       <div class="outbound">{project.links.map(link=>

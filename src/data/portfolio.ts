@@ -12,6 +12,7 @@ export const profiles = [
 const project = z.object({
   year:z.number().int(), type:z.enum(['게임','툴']), title:z.string().min(1),
   description:z.string().min(1), art:z.enum(['film','blocks','game']).default('game'),
+  thumbnail:z.string().startsWith('/projects/').optional(),
   links:z.array(z.object({name:z.string(),url:z.url({protocol:/^https$/})})).min(1)
 });
 export const projects = project.array().parse(work);
@@ -29,9 +30,7 @@ const record = z.object({
   progress:z.number().min(0).max(100).optional(),
   note:z.string().trim().min(1).optional()
 }).strict();
-const favorite = record.extend({
-  favorite:z.literal(true), art:z.enum(['cave','ribbon','game']).default('game')
-});
+const favorite = record.extend({favorite:z.literal(true)});
 const rating = record.extend({score:z.number().min(0).max(10), review});
 const list = z.union([favorite,rating,record]).array().parse(games).map(game=>({
   ...game,
