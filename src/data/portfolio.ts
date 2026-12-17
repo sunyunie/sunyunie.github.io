@@ -23,7 +23,14 @@ export const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 const percent=z.number().min(0).max(100);
 const external=z.object({
   steam:z.number().int().positive().optional(),
-  widget:z.boolean().optional(),
+  cover:z.object({
+    url:z.url({protocol:/^https$/}),
+    credit:z.string().min(1),
+    source:z.url({protocol:/^https$/}),
+    label:z.string().min(1),
+    terms:z.url({protocol:/^https$/}),
+    notice:z.string().min(1).optional()
+  }).strict().optional(),
   url:z.url({protocol:/^https$/}).optional(),
   wiki:z.string().optional(),
   edition:z.string().optional(),

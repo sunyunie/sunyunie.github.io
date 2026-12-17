@@ -13,41 +13,45 @@ function link(url:string,label:string){
 export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
   const preview=document.querySelector<HTMLElement>('#gamePreview')!;
   const media=document.querySelector<HTMLElement>('#gameMedia')!;
-  const store=media.querySelector<HTMLElement>('.storeWidget')!;
+  const cover=media.querySelector<HTMLElement>('.officialCover')!;
+  const credit=media.querySelector<HTMLElement>('.coverCredit')!;
   const title=media.querySelector<HTMLElement>('.previewTitle')!;
   const ratings=media.querySelector<HTMLElement>('.external')!;
   const links=media.querySelector<HTMLElement>('.destinations')!;
   const slot=dialog.querySelector<HTMLElement>('#mediaSlot')!;
-  const lang=({ko:'koreana',ja:'japanese'} as Record<string,string>)[document.documentElement.lang]??'english';
   let timer=0;
   let active:HTMLButtonElement|undefined;
 
-  // Mount one complete Steam embed only after a game is selected or hovered.
-  function showStore(app:number|undefined,name:string){
-    store.hidden=!app;
-    if(!app){
-      store.replaceChildren();
-      return;
-    }
-    const src='https://store.steampowered.com/widget/'+app+'/?l='+lang;
-    if(store.querySelector('iframe')?.src===src)return;
-    const frame=document.createElement('iframe');
-    frame.title=t.store+' · '+name;
-    frame.referrerPolicy='no-referrer';
-    frame.src=src;
-    store.replaceChildren(frame);
+  function showCover(asset:Source['cover'],name:string){
+    if(asset&&cover.querySelector('img')?.src===asset.url)return;
+    cover.replaceChildren();
+    credit.replaceChildren();
+    cover.hidden=credit.hidden=!asset;
+    if(!asset)return;
+    const image=new Image();
+    image.alt=name;
+    image.referrerPolicy='no-referrer';
+    image.decoding='async';
+    image.onerror=()=>{
+      if(!cover.contains(image))return;
+      cover.hidden=credit.hidden=true;
+      cover.replaceChildren();
+    };
+    const original=link(asset.source,'');
+    original.append(image);
+    cover.append(original);
+    credit.append(link(asset.source,asset.credit),' · ',link(asset.terms,asset.label));
+    if(asset.notice)credit.append(' '+asset.notice);
+    image.src=asset.url;
   }
 
   function render(game:HTMLButtonElement,container:HTMLElement){
     const name=game.dataset.game!;
     const key=game.dataset.key!;
     const source:Source=JSON.parse(game.dataset.source??'{}');
-    if(media.parentElement!==container){
-      if('moveBefore' in container && typeof container.moveBefore==='function')container.moveBefore(media,null);
-      else container.append(media);
-    }
+    if(media.parentElement!==container)container.append(media);
     media.hidden=false;
-    showStore(source.widget===false?undefined:source.steam,source.bundle??source.edition??name);
+    showCover(source.cover,name);
     title.textContent=name;
     links.replaceChildren();
     ratings.replaceChildren();
@@ -85,7 +89,6 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
 
   function dismiss(){
     window.clearTimeout(timer);
-    if(preview.contains(media))store.replaceChildren();
     preview.hidden=true;
     active=undefined;
   }
@@ -123,9 +126,6 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
   window.addEventListener('scroll',dismiss,{passive:true});
   window.addEventListener('resize',dismiss);
 
-  dialog.addEventListener('close',()=>{
-    if(!dialog.open&&slot.contains(media))store.replaceChildren();
-  });
   function open(game:HTMLButtonElement){
     render(game,slot);
     dismiss();

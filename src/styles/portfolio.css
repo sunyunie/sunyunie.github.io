@@ -87,10 +87,14 @@
 .gameTop{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:720;padding:12px;margin-top:26px}
 .gameTop:hover{color:#3057ba}
 #gamePreview{position:fixed;z-index:20;background:var(--cream);border:2px solid var(--night);border-radius:14px;box-shadow:0 4px var(--night);width:310px;overflow:hidden;text-align:left}
-#gamePreview:has(.storeWidget:not([hidden])){width:374px}
-#gamePreview .storeWidget{margin:10px 10px 0}
-#gamePreview .storeWidget iframe{zoom:.72}
 #gameMedia{overflow-wrap:anywhere}
+#gamePreview:has(.officialCover:not([hidden])){width:410px}
+#gamePreview #gameMedia:has(.officialCover:not([hidden])){display:grid;grid-template-columns:128px 1fr;align-items:center;padding-left:12px}
+.officialCover{margin:12px 0}
+.officialCover a{display:block}
+.officialCover img{display:block;object-fit:contain;width:100%;height:188px}
+.coverCredit{display:block;color:#405381;margin-top:9px;font-size:11px;line-height:1.4;word-break:normal}
+.coverCredit a{text-decoration:underline;text-underline-offset:2px}
 .sources{padding:12px 16px}
 .previewTitle{display:block;font-size:18px;line-height:1.2;margin-bottom:8px}
 .external{font-size:13px;font-weight:680}
@@ -104,14 +108,12 @@
 #gameDetail .previewTitle{display:none}
 #mediaSlot,#mediaSlot #gameMedia{display:contents}
 #gameDetail .sources{padding:12px 0 0;margin-top:12px;border-top:2px solid var(--night);order:1}
-#gameDetail .storeWidget{margin-bottom:12px}
+#gameDetail .officialCover{margin:0 0 12px}
+#gameDetail .officialCover img{height:clamp(138px,30dvh,268px)}
+#gameDetail .coverCredit{font-size:12px}
 #gameDetail .external{font-size:14px}
 #gameDetail .external a{min-height:28px}
 #gameDetail .destinations a{padding-block:4px}
-.storeWidget iframe{display:block;width:100%;height:195px;zoom:.8;border:0}
-@media(max-width:450px){.storeWidget iframe{zoom:.66}}
-@media(max-width:375px){.storeWidget iframe{zoom:.58}}
-@media(max-width:340px){.storeWidget iframe{zoom:.51}}
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) #gamePreview:not([hidden]){animation:showPreview .25s var(--spring)}
  @keyframes showPreview{from{transform:translateY(5px) scale(.96)}to{transform:none}}
