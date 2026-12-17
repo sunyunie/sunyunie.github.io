@@ -22,27 +22,32 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
   let timer=0;
   let active:HTMLButtonElement|undefined;
 
-  function showCover(asset:Source['cover'],name:string){
-    if(asset&&cover.querySelector('img')?.src===asset.url)return;
+  function showCover({igdb,cover:asset}:Source,name:string){
+    const url=igdb?'https://images.igdb.com/igdb/image/upload/t_cover_big/'+igdb.image+'.jpg':asset?.url;
+    if(url&&cover.querySelector('img')?.src===url)return;
     cover.replaceChildren();
     credit.replaceChildren();
-    cover.hidden=credit.hidden=!asset;
-    if(!asset)return;
+    cover.hidden=credit.hidden=!url;
+    if(!url)return;
     const image=new Image();
     image.alt=name;
     image.referrerPolicy='no-referrer';
     image.decoding='async';
     image.onerror=()=>{
       if(!cover.contains(image))return;
-      cover.hidden=credit.hidden=true;
-      cover.replaceChildren();
+      showCover(igdb&&asset?{cover:asset}:{},name);
     };
-    const original=link(asset.source,'');
+    const page=igdb?'https://www.igdb.com/games/'+igdb.slug:asset!.source;
+    const original=link(page,'');
     original.append(image);
     cover.append(original);
-    credit.append(link(asset.source,asset.credit),' · ',link(asset.terms,asset.label));
-    if(asset.notice)credit.append(' '+asset.notice);
-    image.src=asset.url;
+    if(igdb){
+      credit.append(link(page,'IGDB ↗'));
+    }else if(asset){
+      credit.append(link(asset.source,asset.credit),' · ',link(asset.terms,asset.label));
+      if(asset.notice)credit.append(' '+asset.notice);
+    }
+    image.src=url;
   }
 
   function render(game:HTMLButtonElement,container:HTMLElement){
@@ -51,7 +56,7 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
     const source:Source=JSON.parse(game.dataset.source??'{}');
     if(media.parentElement!==container)container.append(media);
     media.hidden=false;
-    showCover(source.cover,name);
+    showCover(source,name);
     title.textContent=name;
     links.replaceChildren();
     ratings.replaceChildren();

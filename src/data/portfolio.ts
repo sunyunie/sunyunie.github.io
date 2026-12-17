@@ -42,8 +42,18 @@ const external=z.object({
   gr:z.tuple([percent,z.string()]).optional()
 }).strict().refine(s=>s.positive==null||s.steam)
   .refine(s=>!!s.wiki||(!s.gr&&(!s.mc||!!s.mc[2])));
-export type Source=z.infer<typeof external>;
-export const gameSources=z.record(z.string(),external).parse(sources);
+// Build-time metadata only. No OAuth client or token goes into the page.
+const igdbRecord=z.object({
+  slug:z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+  image:z.string().regex(/^[A-Za-z0-9_-]+$/)
+}).strict();
+const manifests=import.meta.glob('/.local/igdb-covers.json',{eager:true,import:'default'});
+const covers=z.record(z.string(),igdbRecord).parse(manifests['/.local/igdb-covers.json']??{});
+export type Source=z.infer<typeof external> & {igdb?:z.infer<typeof igdbRecord>};
+export const gameSources:Record<string,Source>=z.record(z.string(),external).parse(sources);
+for(const [title,igdb] of Object.entries(covers)){
+  gameSources[title]={...gameSources[title],igdb};
+}
 
 const gameCategory = z.enum(['package','online','web']);
 

@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "verify": "npm run check && npm run build"
+    "igdb": "node scripts/igdb.mjs",
+    "verify": "node --test scripts/igdb.test.mjs && npm run check && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",

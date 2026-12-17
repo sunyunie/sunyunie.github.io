@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {catalog,match,resolveCovers} from './igdb.mjs';
+
+const data=path=>JSON.parse(readFileSync('src/'+path+'.json','utf8'));
+const entries=catalog(data('data/games'),data('i18n/games'),data('data/igdb'));
+const row=(slug,name,year=2000)=>({name,slug,cover:{image_id:'co0001'},first_release_date:Date.UTC(year,1)/1000});
+
+test('pinned records distinguish original games, editions and paired versions',()=>{
+  const slug=title=>entries.find(item=>item.title===title).slug;
+  assert.equal(slug('洞窟物語'),'cave-story');
+  assert.equal(slug('오딘 스피어: 레이브스라시르'),'odin-sphere-leifthrasir');
+  assert.equal(slug('포켓몬스터 소울실버'),'pokemon-soulsilver-version');
+  assert.equal(slug('포켓몬스터 화이트2'),'pokemon-white-version-2');
+  assert.equal(slug('역전재판 2'),'phoenix-wright-ace-attorney-justice-for-all');
+  assert.equal(slug('역전재판 3'),'phoenix-wright-ace-attorney-trials-and-tribulations');
+});
+
+test('skip collisions, wrong years, missing images, and invalid URLs',()=>{
+  const entry=entries.find(e=>e.title==='The Messenger');
+  assert.equal(match(entry,[row('the-messenger--1','The Messenger',2000)]),undefined);
+  const other={names:['VectorMan']};
+  assert.equal(match(other,[row('a','Vector Man'),row('b','VectorMan')]),undefined);
+  assert.equal(match(other,[row('vectorman-2','VectorMan 2')]),undefined);
+  assert.equal(match(other,[row('../path','VectorMan')]),undefined);
+  assert.equal(match(other,[{slug:'vectorman',name:'VectorMan'}]),undefined);
+  assert.equal(match(other,[row('vectorman','Vector Man')]).slug,'vectorman');
+  assert.deepEqual(catalog([{title:'Hidden'}],{},{Hidden:false}),[]);
+});
+
+test('batch and search results stay attached to the right title even out of order',async()=>{
+  const list=Array.from({length:55},(_,n)=>({title:'Game '+n,names:['Game '+n],slug:'game-'+n}));
+  const paths=[];
+  const result=await resolveCovers(list,async (path,body)=>{
+    paths.push(path);
+    if(path==='games'){
+      const slugs=[...body.matchAll(/"game-(\d+)"/g)];
+      assert(slugs.length<=50);
+      return slugs.filter(([,n])=>+n>9).reverse().map(([,n])=>row('game-'+n,'Game '+n));
+    }
+    const queries=[...body.matchAll(/query games "(g\d+)" \{ search "Game (\d+)"/g)];
+    assert(queries.length>0&&queries.length<=8);
+    return queries.reverse().map(([,name,n])=>({name,result:+n===0?[]:[row('alt-'+n,'Game '+n)]}));
+  });
+  assert.deepEqual(paths,['games','games','multiquery','multiquery']);
+  assert.equal(Object.keys(result).length,54);
+  assert.equal(result['Game 0'],undefined);
+  assert.deepEqual(result['Game 1'],{slug:'alt-1',image:'co0001'});
+  assert.deepEqual(result['Game 54'],{slug:'game-54',image:'co0001'});
+});
