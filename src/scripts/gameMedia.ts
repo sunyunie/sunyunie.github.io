@@ -30,7 +30,7 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
     cover.hidden=credit.hidden=!url;
     if(!url)return;
     const image=new Image();
-    image.alt=name;
+    image.alt=igdb?.collection??name;
     image.referrerPolicy='no-referrer';
     image.decoding='async';
     image.onerror=()=>{
@@ -42,7 +42,7 @@ export function setupMedia(games:HTMLButtonElement[],dialog:HTMLDialogElement){
     original.append(image);
     cover.append(original);
     if(igdb){
-      credit.append(link(page,'IGDB ↗'));
+      credit.append(link(page,igdb.collection?'IGDB · '+igdb.collection+' ↗':'IGDB ↗'));
     }else if(asset){
       credit.append(link(asset.source,asset.credit),' · ',link(asset.terms,asset.label));
       if(asset.notice)credit.append(' '+asset.notice);

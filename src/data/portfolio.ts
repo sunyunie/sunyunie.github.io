@@ -45,7 +45,8 @@ const external=z.object({
 // Build-time metadata only. No OAuth client or token goes into the page.
 const igdbRecord=z.object({
   slug:z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
-  image:z.string().regex(/^[A-Za-z0-9_-]+$/)
+  image:z.string().regex(/^[A-Za-z0-9_-]+$/),
+  collection:z.string().min(1).optional()
 }).strict();
 const manifests=import.meta.glob('/.local/igdb-covers.json',{eager:true,import:'default'});
 const covers=z.record(z.string(),igdbRecord).parse(manifests['/.local/igdb-covers.json']??{});

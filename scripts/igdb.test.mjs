@@ -49,3 +49,12 @@ test('batch and search results stay attached to the right title even out of orde
   assert.deepEqual(result['Game 1'],{slug:'alt-1',image:'co0001'});
   assert.deepEqual(result['Game 54'],{slug:'game-54',image:'co0001'});
 });
+
+test('a labelled compilation is only used for missing individual covers',async()=>{
+  const list=entries.filter(e=>e.collection==='ys-i-and-ii-chronicles');
+  const result=await resolveCovers(list,async path=>path==='games'
+    ? [row('ys-i-chronicles','Ys I Chronicles'),row('ys-i-and-ii-chronicles','Ys I & II Chronicles')]
+    : [{name:'g0',result:[]}]);
+  assert.equal(result['イースI クロニクルズ'].collection,undefined);
+  assert.equal(result['イースII クロニクルズ'].collection,'Ys I & II Chronicles');
+});

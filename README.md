@@ -54,7 +54,7 @@ Codex에 자료와 함께 “이 게임을 10점 만점에 8.5점으로 등록�
 
 [GitHub의 Repository secrets](https://github.com/sunyunie/sunyunie.github.io/settings/secrets/actions)에 `TWITCH_CLIENT_ID`와 `TWITCH_CLIENT_SECRET`을 등록합니다. 키를 저장소 파일이나 채팅에 붙여 넣지 마세요. 키를 등록한 직후에는 [Publish](https://github.com/sunyunie/sunyunie.github.io/actions/workflows/deploy.yml)에서 Run workflow를 눌러 main을 한 번 배포합니다. 이후 main에 푸시할 때마다 커버 정보를 갱신합니다.
 
-- **게임 연결**은 `src/data/igdb.json`에서 한국어 페이지의 게임명을 키로 관리합니다. 값으로 IGDB 게임 페이지 주소의 마지막 부분을 넣습니다. 발매 연도를 구분하려면 `{"slug":"vectorman","year":1995}`처럼 적고 대체 검색어는 `names` 배열에 추가합니다. 매핑을 생략하면 영어 제목으로 검색합니다. 값이 `false`이면 그 게임은 IGDB에서 제외됩니다. 기존 기본 표지까지 숨기려면 `gameSources.json`의 해당 `cover`도 제거합니다.
+- **게임 연결**은 `src/data/igdb.json`에서 한국어 페이지의 게임명을 키로 관리합니다. 값으로 IGDB 게임 페이지 주소의 마지막 부분을 넣습니다. 발매 연도를 구분하려면 `{"slug":"vectorman","year":1995}`처럼 적고 대체 검색어는 `names` 배열에 추가합니다. 개별 커버가 없는 작품은 수록이 확인된 합본의 주소 끝부분을 `collection`에 지정하면 합본명을 표시하고 그 표지를 사용합니다. 매핑을 생략하면 영어 제목으로 검색합니다. 값이 `false`이면 그 게임은 IGDB에서 제외됩니다. 기존 기본 표지까지 숨기려면 `gameSources.json`의 해당 `cover`도 제거합니다.
 - **표시 방식**은 게임 블록에 마우스를 올리거나 상세 창을 열 때 [IGDB 이미지 서버](https://api-docs.igdb.com/#images)의 커버를 불러오고 원본 게임 페이지로 연결합니다. 같은 이름의 후보를 구분하지 못하거나 커버가 없으면 기존 기본 표지를 사용합니다. 이것도 없으면 이미지 영역을 숨깁니다.
 - **배포** 때 인증 정보는 커버 조회 단계에서만 사용합니다. `scripts/igdb.mjs`는 공개 게임 주소와 이미지 식별자만 `.local/igdb-covers.json`에 기록합니다. 이 파일과 이미지는 커밋하지 않습니다. 조회 결과와 미연결 게임은 Actions의 Resolve IGDB covers 로그에 표시됩니다. 로컬에서 인증 환경 변수를 설정한 경우 `npm run igdb` 후 `npm run verify`로 확인할 수 있습니다.
 

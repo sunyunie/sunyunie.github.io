@@ -16,11 +16,11 @@ export function catalog(games,translations,hints){
   return games.flatMap(({title})=>{
     const hint=hints[title];
     if(hint===false)return [];
-    const {slug,year,names=[]}=typeof hint==='string'?{slug:hint}:hint??{};
-    if((slug!==undefined&&!slugPattern.test(slug))||!Array.isArray(names)||names.some(s=>!s.trim())||
+    const {slug,year,names=[],collection}=typeof hint==='string'?{slug:hint}:hint??{};
+    if([slug,collection].some(s=>s!==undefined&&!slugPattern.test(s))||!Array.isArray(names)||names.some(s=>!s.trim())||
        (year!==undefined&&!Number.isInteger(year)))throw Error('Invalid IGDB mapping: '+title);
     const choices=[...new Set([translations[title]?.en??title,...names])];
-    return [{title,slug,year,names:choices}];
+    return [{title,slug,year,names:choices,collection}];
   });
 }
 
@@ -71,11 +71,15 @@ export async function resolveCovers(entries,api){
   function save(entry,row){
     if(row)covers[entry.title]={slug:row.slug,image:row.cover.image_id};
   }
-  const slugs=[...new Set(entries.map(e=>e.slug).filter(Boolean))];
+  const collections=new Map(entries.filter(e=>e.collection).map(e=>[e.collection,null]));
+  const slugs=[...new Set([...entries.map(e=>e.slug).filter(Boolean),...collections.keys()])];
   for(let i=0;i<slugs.length;i+=50){
     const batch=slugs.slice(i,i+50);
     const where=batch.map(s=>JSON.stringify(s)).join(',');
     const rows=await api('games',fields+' where slug = ('+where+'); limit 50;');
+    for(const row of rows){
+      if(collections.has(row.slug)&&match({slug:row.slug,names:[]},[row]))collections.set(row.slug,row);
+    }
     for(const entry of entries.filter(e=>batch.includes(e.slug))){
       save(entry,match(entry,rows.filter(r=>r.slug===entry.slug)));
     }
@@ -96,6 +100,13 @@ export async function resolveCovers(entries,api){
     }
   }
   for(const [entry,rows] of results)save(entry,match(entry,[...rows.values()]));
+  // A confirmed compilation may supply art only when an individual cover is missing.
+  for(const {title,collection} of unresolved){
+    const pack=collections.get(collection);
+    if(pack&&!covers[title]){
+      covers[title]={slug:pack.slug,image:pack.cover.image_id,collection:pack.name};
+    }
+  }
   return covers;
 }
 
