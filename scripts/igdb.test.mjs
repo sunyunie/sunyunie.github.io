@@ -50,6 +50,20 @@ test('batch and search results stay attached to the right title even out of orde
   assert.deepEqual(result['Game 54'],{slug:'game-54',image:'co0001'});
 });
 
+test('missing multiquery results retry only the affected names and tolerate no hits',async()=>{
+  const list=catalog([{title:'kirubiru'},{title:'Second'},{title:'Third'}],{},{});
+  const retries=[];
+  const result=await resolveCovers(list,async (path,body)=>{
+    if(path==='multiquery')return [{name:'g0'},{name:'g2',result:[row('third','Third')]}];
+    retries.push(body.split(';')[0]);
+    return body.includes('"Second"')?[row('second','Second')]:[];
+  });
+  assert.deepEqual(retries,['search "kirubiru"','search "Second"']);
+  assert.equal(result.kirubiru,undefined);
+  assert.equal(result.Second.slug,'second');
+  assert.equal(result.Third.slug,'third');
+});
+
 test('a labelled compilation is only used for missing individual covers',async()=>{
   const list=entries.filter(e=>e.collection==='ys-i-and-ii-chronicles');
   const result=await resolveCovers(list,async path=>path==='games'

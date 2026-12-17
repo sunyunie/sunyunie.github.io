@@ -93,10 +93,12 @@ export async function resolveCovers(entries,api){
       'query games "g'+j+'" { search '+JSON.stringify(name)+'; '+fields+' limit 20; };'
     ).join('\n');
     const answers=await api('multiquery',query);
-    for(const [j,{entry}] of batch.entries()){
+    for(const [j,{entry,name}] of batch.entries()){
       const answer=answers.find(a=>a.name==='g'+j);
-      if(!Array.isArray(answer?.result))throw Error('Missing IGDB search result for '+entry.title);
-      for(const row of answer.result)results.get(entry).set(row.slug,row);
+      // An empty search can arrive without a result field. Confirm it separately.
+      const rows=Array.isArray(answer?.result)?answer.result:
+        await api('games','search '+JSON.stringify(name)+'; '+fields+' limit 20;');
+      for(const row of rows)results.get(entry).set(row.slug,row);
     }
   }
   for(const [entry,rows] of results)save(entry,match(entry,[...rows.values()]));
