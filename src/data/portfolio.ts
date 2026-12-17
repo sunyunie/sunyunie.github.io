@@ -1,5 +1,6 @@
 import {z} from 'astro/zod';
 import games from './games.json';
+import sources from './gameSources.json';
 import work from './projects.json';
 
 export const profiles = [
@@ -19,10 +20,31 @@ const project = z.object({
 export const projects = project.array().parse(work);
 export const years = [...new Set(projects.map(p=>p.year))].sort((a,b)=>b-a);
 
+const percent=z.number().min(0).max(100);
+const external=z.object({
+  art:z.enum(['cave','ribbon','window','peak','law','clock','spire','tree','road','stone','bolt','isle','blocks']),
+  steam:z.number().int().positive().optional(),
+  url:z.url({protocol:/^https$/}).optional(),
+  wiki:z.string().optional(),
+  edition:z.string().optional(),
+  bundle:z.string().optional(),
+  positive:percent.optional(),
+  english:z.boolean().optional(),
+  mc:z.union([z.tuple([percent,z.string()]),z.tuple([percent,z.string(),z.string()])]).optional(),
+  oc:z.tuple([z.string(),z.string(),z.iso.date()]).optional(),
+  gr:z.tuple([percent,z.string()]).optional()
+}).strict().refine(s=>s.positive==null||s.steam)
+  .refine(s=>!!s.wiki||(!s.gr&&(!s.mc||!!s.mc[2])));
+export type Source=z.infer<typeof external>;
+export const gameSources=z.record(z.string(),external).parse(sources);
+
 const gameCategory = z.enum(['package','online','web']);
 
+const tier=z.enum(['Runner-Up','Liked','Brief Encounter','Buried']);
+export const tiers=['All-Time Favorite',...tier.options] as const;
 const review = z.string().trim().min(1);
 const record = z.object({
+  aliases:z.array(z.string().min(1)).optional(),
   review:review.optional(),
   title:z.string().trim().min(1),
   category:gameCategory.default('package'),
@@ -31,11 +53,19 @@ const record = z.object({
   note:z.string().trim().min(1).optional()
 }).strict();
 const favorite = record.extend({favorite:z.literal(true)});
-const rating = record.extend({score:z.number().min(0).max(10), review});
-const list = z.union([favorite,rating,record]).array().parse(games).map(game=>({
+const regular = record.extend({tier:tier.default('Liked')});
+const rating = regular.extend({score:z.number().min(0).max(10), review});
+const list = z.union([favorite,rating,regular]).array().parse(games).map(game=>({
   ...game,
+  tier:'favorite' in game ? tiers[0] : game.tier,
   status:game.ending ? 'ending' : (game.progress ?? 0) >= 70 ? 'near' : 'other'
 }));
+
+const titles=new Set(list.map(g=>g.title));
+if(titles.size!==list.length) throw new Error('게임 제목이 중복되었습니다.');
+for(const key of Object.keys(gameSources)){
+  if(!titles.has(key)) throw new Error('게임 제목과 외부 정보가 일치하지 않습니다. '+key);
+}
 
 export const categories = [
   ...gameCategory.options.map(id=>({id,total:list.filter(game=>game.category===id).length})),

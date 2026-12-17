@@ -9,7 +9,7 @@ export function localizeGame(game:typeof playlog[number],lang:Lang,t:ReturnType<
     return terms[value]?.[lang] ?? value;
   };
   const title=translate(game.title)!;
-  const aliases=new Set([game.title,...Object.values(terms[game.title]??{})]);
+  const aliases=new Set([game.title,...(game.aliases??[]),...Object.values(terms[game.title]??{})]);
   aliases.delete(title);
   const progress=game.progress==null?null:t.progress.replace('{n}',String(game.progress));
   return {

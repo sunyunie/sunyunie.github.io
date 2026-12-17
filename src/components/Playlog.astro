@@ -3,9 +3,13 @@ import {ui,type Lang} from '../i18n/ui';
 interface Props {lang:Lang}
 const {lang}=Astro.props;
 const t=ui(lang);
-import {categories,playlog} from '../data/portfolio';
+import {categories,playlog,tiers,gameSources} from '../data/portfolio';
 import {localizeGame} from '../i18n/games';
-const games=playlog.map(game=>localizeGame(game,lang,t));
+const games=playlog.map(game=>({
+ ...localizeGame(game,lang,t),
+ key:game.title,
+ source:gameSources[game.title]
+}));
 import Icon from './Icon.astro';
 import PlayStar from './PlayStar.astro';
 ---
@@ -32,10 +36,15 @@ import PlayStar from './PlayStar.astro';
      <input type="search" placeholder={t.search} aria-label={t.search}/>
     </label>
    </div>
-   <div class="gameList">
-    {games.map(game=>
+   {tiers.map(tier=>{
+    const entries=games.filter(game=>game.tier===tier);
+    return <section class="tier">
+    <h3 lang="en">{tier} <small>{entries.length}</small></h3>
+    <div class="gameList">
+    {entries.map(game=>
      <button class:list={['gameBlock',{favorite:game.kind==='favorite'}]} aria-haspopup="dialog" data-game={game.title} data-aliases={game.aliases}
        data-category={game.category} data-status={game.status} data-info={game.info || undefined}
+       data-tier={tier} data-key={game.key} data-source={JSON.stringify(game.source)}
        data-review={game.review}
        data-rating={game.kind==='rated' ? game.rankLabel+' · '+game.score+' / 10' : undefined}>
        <span class="blockFace">
@@ -44,10 +53,21 @@ import PlayStar from './PlayStar.astro';
          <span>{game.title}</span>
        </span>
      </button>)}
-   </div>
+    </div>
+    </section>
+   })}
    <p class="noGames" hidden>{t.noGames}</p>
    <span class="gameCount" role="status"></span>
    <a href="#games" class="gameTop">{t.listTop} <Icon name="up" size={18}/></a>
+  </div>
+ </div>
+ <div id="gamePreview" hidden></div>
+ <div id="gameMedia" hidden>
+  <div class="album" aria-hidden="true"></div>
+  <div class="sources">
+   <strong class="previewTitle"></strong>
+   <div class="external"></div>
+   <div class="destinations"></div>
   </div>
  </div>
  <dialog id="gameDetail" aria-labelledby="gameTitle">
@@ -57,9 +77,13 @@ import PlayStar from './PlayStar.astro';
     <button aria-label={t.close} autofocus><Icon name="close"/></button>
    </div>
    <div class="gameBody" aria-live="polite">
+    <div id="mediaSlot"></div>
     <h2 id="gameTitle"></h2>
     <div class="gameInfo"><PlayStar lang={lang} status="ending"/><PlayStar lang={lang} status="near"/><span></span></div>
     <p id="gameReview"></p>
+    <details class="storeWidget" hidden>
+     <summary></summary>
+    </details>
    </div>
    <div class="bar bottom">
     <button aria-label={t.prevGame}><Icon name="arrow"/></button>

@@ -69,7 +69,7 @@ function repeatPath({shape,y}:typeof banks[number]){
 .sky,.sea{position:absolute;inset:0;pointer-events:none}
 .sky{bottom:23px;overflow:hidden}
 .sky:before{content:"";position:absolute;inset:0 0 15%;background:var(--night)}
-.moon{position:absolute;left:76%;top:36%;width:clamp(130px,12.3vw,245px);aspect-ratio:1;
+.moon{position:absolute;left:76%;top:36%;width:clamp(102px,10vw,168px);aspect-ratio:1;
   border-radius:50%;background:var(--cream);transform:translate(-50%,-50%)}
 .drift{position:absolute;bottom:0;left:0;width:max(200%,2240px);height:55%;animation:drift linear infinite;will-change:transform}
 .bank:nth-of-type(2){animation-delay:-9s}
@@ -78,7 +78,7 @@ function repeatPath({shape,y}:typeof banks[number]){
 @keyframes drift{to{transform:translate3d(-50%,0,0)}}
 @media(max-width:1120px){.sea{left:min(0px,76% - 851.2px)}}
 @media(max-width:680px){
- .moon{top:54%;left:64%;width:clamp(90px,24vw,116px)}
+ .moon{top:56%;left:64%;width:clamp(68px,19vw,92px)}
  .sea{left:calc(64% - 545px)}
  .drift{width:max(1440px,200%);height:46%}
 }

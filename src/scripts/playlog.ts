@@ -1,4 +1,5 @@
 import {messages} from '../i18n/client';
+import {setupMedia} from './gameMedia';
 import {blockMotion} from './blockMotion';
 
 const tabs = document.querySelector<HTMLElement>('.gameTabs')!;
@@ -12,12 +13,16 @@ const empty = panel.querySelector<HTMLElement>('.noGames')!;
 const count = panel.querySelector<HTMLElement>('.gameCount')!;
 const topLink = panel.querySelector<HTMLElement>('.gameTop')!;
 const normalize = (value:string)=>value.normalize('NFKC').toLowerCase().replaceAll('é','e').replace(/[\s\p{P}]/gu,'');
+const groups=[...panel.querySelectorAll<HTMLElement>('.tier')];
+const dialog=document.querySelector<HTMLDialogElement>('#gameDetail')!;
+const media=setupMedia(games,dialog);
 const motion=blockMotion(games);
 let categoryGames = games;
 let visible = games;
 let status = 'all';
 
 function update(enter=false) {
+  media.dismiss();
   motion.finish();
   const query=normalize(search.value);
   visible=categoryGames.filter(game=>
@@ -25,6 +30,11 @@ function update(enter=false) {
   );
   const matches=new Set(visible);
   for(const game of games) game.hidden=!matches.has(game);
+  for(const group of groups){
+    const total=group.querySelectorAll('.gameBlock:not([hidden])').length;
+    group.querySelector('small')!.textContent=String(total);
+    group.hidden=!total && (!!query || status!=='all' || !categoryGames.includes(games[0]));
+  }
   if(!enter) motion.reveal(visible);
   empty.hidden=visible.length>0;
   count.textContent=messages.count(visible.length);
@@ -78,7 +88,6 @@ search.addEventListener('input',()=>update());
 selectTab(0);
 tabs.hidden=tools.hidden=false;
 
-const dialog=document.querySelector<HTMLDialogElement>('#gameDetail')!;
 const kind=dialog.querySelector<HTMLElement>('#gameKind')!;
 const title=dialog.querySelector<HTMLElement>('#gameTitle')!;
 const info=dialog.querySelector<HTMLElement>('.gameInfo')!;
@@ -92,7 +101,8 @@ function show(index:number) {
   const game=visible[current];
   const data=game.dataset;
   const label=buttons.find(button=>button.dataset.category===data.category)!.dataset.label;
-  kind.textContent=[label,game.classList.contains('favorite')?messages.favorite:data.rating].filter(Boolean).join(' · ');
+  kind.textContent=[label,data.tier,data.rating].filter(Boolean).join(' · ');
+  media.open(game);
   title.textContent=data.game!;
   info.hidden=!data.info;
   const [gold,silver]=info.querySelectorAll('svg');
